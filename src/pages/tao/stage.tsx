@@ -22,7 +22,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-const deckle = (seed: number) => {
+export const deckle = (seed: number) => {
   const points = Array.from({ length: 121 }, (_, i) => {
     const wave = Math.sin(i * 0.21 + seed) * 7 + Math.sin(i * 0.83 + seed * 3) * 3;
     const fray = Math.abs(Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453) % 1;

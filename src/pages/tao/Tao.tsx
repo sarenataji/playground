@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NextPath } from "@/components/NextPath";
 import { prefersReducedMotion } from "@/lib/motion";
 import { chapters, reminders, type ChapterId } from "./content";
-import { Chapter, type SceneLoader } from "./stage";
+import { Chapter, deckle, type SceneLoader } from "./stage";
 import "./tao.css";
 
 const scenes: Record<ChapterId, SceneLoader> = {
@@ -15,6 +15,8 @@ const scenes: Record<ChapterId, SceneLoader> = {
   block: () => import("./scenes/BlockScene"),
   boat: () => import("./scenes/BoatScene"),
 };
+
+const endEdge = deckle(9);
 
 const stones = chapters.map((_, i) => ({ x: 14 + Math.sin(i * 1.9) * 7, y: 16 + i * 40 }));
 const stream = stones.reduce((d, s, i) => {
@@ -56,6 +58,10 @@ export function Tao() {
         <Chapter key={chapter.id} content={chapter} load={scenes[chapter.id]} index={i} reduced={reduced} onEnter={enter} />
       ))}
       <section ref={end} className="tao-end" data-nav-tone="dark" aria-labelledby="tao-end-title">
+        <svg className="tao-edge" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+          <path className="tao-edge-fiber" d={endEdge} transform="translate(0 -5)" />
+          <path d={endEdge} />
+        </svg>
         <h2 id="tao-end-title">Keep these in your pocket.</h2>
         <dl>
           {reminders.map((r) => (

@@ -39,10 +39,10 @@ html[data-room="tao"], html[data-room="tao"] body { overflow-x: clip; }
 .tao-stream a span { position: absolute; right: 34px; padding: .4rem .75rem; border-radius: 10px; background: #16302d; color: #eef5ee; font-size: .92rem; white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
 .tao-stream a:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
 
-.tao-end { position: relative; z-index: 1; padding: clamp(5rem, 11vw, 9rem) var(--gutter); background: #16302d; color: #e8f0ea; }
+.tao-end { --ground: #16302d; position: relative; z-index: 1; padding: clamp(5rem, 11vw, 9rem) var(--gutter); background: #16302d; color: #e8f0ea; }
 .tao-end h2 { margin: 0 0 clamp(2.5rem, 5vw, 4.5rem); font: 500 clamp(2.4rem, 5vw, 4.6rem)/1.02 var(--display); letter-spacing: -.015em; }
 .tao-end dl { margin: 0; display: grid; gap: .3rem; }
-.tao-end dl > div { display: grid; grid-template-columns: 6rem 1fr 1.3fr; align-items: center; padding: 1rem 0; }
+.tao-end dl > div { display: grid; grid-template-columns: 6rem minmax(12rem, 19rem) 1fr; align-items: center; padding: 1rem 0; }
 .tao-end dl span { font: 700 2rem/1 var(--brush); color: #dda866; }
 .tao-end dt { font-size: clamp(1rem, 1.3vw, 1.2rem); color: #b9cec4; }
 .tao-end dd { margin: 0; font: 400 clamp(1.35rem, 2.3vw, 2.1rem)/1.2 var(--display); }
