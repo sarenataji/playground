@@ -63,7 +63,8 @@ html[data-room="tao"], html[data-room="tao"] body { overflow-x: clip; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tao-beat, .tao-stream-water, .tao-stream a i, .tao-stream a span { transition: opacity .2s; transform: none !important; }
+  .tao-beat, .tao-stream a span { transition: opacity .2s; transform: none !important; }
+  .tao-stream-water, .tao-stream a i { transition: none; }
 }
 
 html[data-room="tao"] body { cursor: auto; }

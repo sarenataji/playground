@@ -64,7 +64,7 @@ export const chapters: ChapterContent[] = [
     id: "river", glyph: "無為", sound: "wú wéi", label: "Wu wei",
     ground: "#174f49", ink: "#e6f2e6", tone: "dark", side: "left", length: 760,
     beats: [
-      { at: 0, title: "Wu wei", text: "Say “woo way.” It means “not forcing.” It is the heart of this whole place." },
+      { at: 0, title: "Wu wei", text: "Say “woo way.” It means “not forcing.” It is the heart of Taoist practice." },
       { at: 0.15, title: "First, force it.", text: "Drag the leaf upstream. Feel how much it takes to go nowhere." },
       { at: 0.36, title: "Now let go.", text: "Same river. Same rocks. The leaf goes around them, and you did nothing extra." },
       { at: 0.55, title: "It isn’t laziness.", text: "Water never stops working. It carves canyons. It just doesn’t argue with the rock. Wu wei is action without the extra fight." },
