@@ -13,7 +13,7 @@ export function group(parent: T.Object3D, x = 0, y = 0, z = 0, scale = 1) {
   return node;
 }
 
-export function theatre(canvas: HTMLCanvasElement, { active, progress, reduced }: Omit<SceneProps, "step">) {
+export function theatre(canvas: HTMLCanvasElement, { active, progress, reduced }: Pick<SceneProps, "active" | "progress" | "reduced">) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;

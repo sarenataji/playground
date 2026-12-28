@@ -5,7 +5,7 @@ export const ease = (a: number, b: number, p: number) => T.MathUtils.smoothstep(
 
 export function makeStage(
   canvas: HTMLCanvasElement,
-  { active, progress, reduced }: Omit<SceneProps, "step">,
+  { active, progress, reduced }: Pick<SceneProps, "active" | "progress" | "reduced">,
   right: boolean,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });

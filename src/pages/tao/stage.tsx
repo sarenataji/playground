@@ -6,6 +6,7 @@ import { type ChapterContent } from "./content";
 export type SceneProps = {
   progress: RefObject<number>;
   active: RefObject<boolean>;
+  passage: RefObject<number>;
   reduced: boolean;
   step: number;
 };
@@ -41,6 +42,7 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
   const section = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const active = useRef(false);
+  const passage = useRef(-1);
   const [near, setNear] = useState(false);
   const [step, setStep] = useState(0);
   const Scene = useMemo(() => lazy(load), [load]);
@@ -55,6 +57,8 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
       const travel = Math.max(1, bounds.height - window.innerHeight);
       const value = clamp(-bounds.top / travel, 0, 1);
       progress.current = value;
+      const view = window.innerHeight;
+      passage.current = bounds.top > 0 ? -Math.min(1, bounds.top / view) : bounds.bottom < view ? Math.min(1, 1 - bounds.bottom / view) : 0;
       el.style.setProperty("--p", value.toFixed(4));
       setStep(beats.reduce((last, beat, i) => (value >= beat.at ? i : last), 0));
       if (bounds.top < window.innerHeight * 0.5 && bounds.bottom > window.innerHeight * 0.5) onEnter(index);
@@ -98,7 +102,7 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
           {near && (
             <SceneBoundary>
               <Suspense fallback={null}>
-                <Scene progress={progress} active={active} reduced={reduced} step={step} />
+                <Scene progress={progress} active={active} passage={passage} reduced={reduced} step={step} />
               </Suspense>
             </SceneBoundary>
           )}
