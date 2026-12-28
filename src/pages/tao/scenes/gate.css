@@ -6,3 +6,13 @@
 @media (max-width: 760px) {
   .gate-stage { mask-image: linear-gradient(transparent 3%, black 13%, black 43%, transparent 64%); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site.is-open .tao-gate .tao-beat h1 { animation: gate-title 1.8s 1s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .site.is-open .tao-gate .tao-beat:first-child p { animation: gate-title 1.6s 1.7s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .site:not(.is-open) .tao-gate .tao-copy { opacity: 0; }
+}
+@keyframes gate-title {
+  from { opacity: 0; transform: translateY(26px); clip-path: inset(0 0 60% 0); }
+  to { opacity: 1; transform: none; clip-path: inset(-10% -10% -20% -10%); }
+}

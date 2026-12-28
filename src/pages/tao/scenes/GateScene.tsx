@@ -4,15 +4,18 @@ import type { SceneProps } from "../stage";
 import { seeded } from "../paper";
 import { ease, group, theatre } from "./gatePaper";
 import { valley } from "./gateValley";
+import { breathe } from "./gateLife";
 import { buffalo, building } from "./gateFigures";
+import { spots } from "../spots";
 import "./gate.css";
 
 export default function GateScene({ progress, active, reduced }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const { world, camera, cut, play } = theatre(canvas.current!, { progress, active, reduced });
+    const { world, camera, cut, play, place } = theatre(canvas.current!, { progress, active, reduced });
     const hills = group(world);
-    const stream = valley(hills,cut);
+    const land = valley(hills,cut);
+    const { stream } = land;
     const reflection = stream.clone();
     reflection.material = stream.material.clone();
     reflection.material.transparent = true;
@@ -21,6 +24,9 @@ export default function GateScene({ progress, active, reduced }: SceneProps) {
     reflection.castShadow = false;
     reflection.receiveShadow = false;
     stream.parent!.add(reflection);
+    const live = breathe(hills,cut,land,reduced);
+    const site = document.querySelector(".site");
+    let intro = reduced || progress.current>.02 ? 1 : 0;
     const veil = new T.Mesh(new T.PlaneGeometry(5000,4000),new T.MeshBasicMaterial({
       color: "#c9dad0", transparent: true, depthWrite: false, side: T.DoubleSide,
     }));
@@ -32,7 +38,7 @@ export default function GateScene({ progress, active, reduced }: SceneProps) {
     const gate = group(world);
     building(gate,cut,true);
     const rider = group(world);
-    const legs = buffalo(rider,cut);
+    const { legs, tail } = buffalo(rider,cut);
     const book = group(world);
     book.scale.setScalar(.84);
     const random = seeded(904);
@@ -55,10 +61,13 @@ export default function GateScene({ progress, active, reduced }: SceneProps) {
       if (active.current && event.pointerType === "mouse") pointer.set(event.clientX / innerWidth - .5,event.clientY / innerHeight - .5);
     };
     if(!reduced) window.addEventListener("pointermove",move);
-    const dispose = play((p,_,dt)=>{
+    const dispose = play((p,time,dt)=>{
+      if(intro<1 && site?.classList.contains("is-open")) intro = Math.min(1,intro+dt/4.2*(1+p*70));
+      live(intro,time,dt,p);
       offset.lerp(pointer,1-Math.exp(-dt*4));
       const x = p*420, z = 1000-p*280;
-      camera.position.set(x+offset.x*22,offset.y*15,z);
+      camera.position.set(x+offset.x*90,offset.y*46,z);
+      camera.rotation.set(-offset.y*46/1000,offset.x*90/1000,0);
       hills.position.x = x*.84;
       const enter = ease(p,.065,.16), leave = ease(p,.29,.41);
       palace.visible = enter>0 && leave<1;
@@ -75,6 +84,7 @@ export default function GateScene({ progress, active, reduced }: SceneProps) {
       rider.scale.setScalar((.94-.32*approach)*(1-.92*exit));
       rider.position.set(x-400*(1-depart)-70+94*travel-102*approach+151*ease(p,.89,.959),135+20*approach-93*exit,72-82*ease(p,.95,.98));
       const gait = Math.sin((depart+travel+exit)*Math.PI*6);
+      tail.rotation.z = .1*Math.sin(time*1.3)+.3*Math.max(0,Math.sin(time*.7)-.8)*Math.sin(time*13);
       legs.forEach((leg,i)=>leg.rotation.z = gait*(i===0||i===3 ? .25 : -.25));
       const open = ease(p,.695,.795), close = ease(p,.86,.905);
       book.visible = open>0 && close<1;
@@ -94,6 +104,7 @@ export default function GateScene({ progress, active, reduced }: SceneProps) {
       const water = ease(p,.965,.999);
       reflection.visible = water>0;
       reflection.material.opacity = water;
+      spots.bough = place(hills,322,128,-44,54);
     });
     return ()=>{
       window.removeEventListener("pointermove",move);

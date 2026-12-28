@@ -16,6 +16,7 @@ export function group(parent: T.Object3D, x = 0, y = 0, z = 0, scale = 1) {
 export function theatre(canvas: HTMLCanvasElement, { active, progress, reduced }: Pick<SceneProps, "active" | "progress" | "reduced">) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
@@ -42,6 +43,13 @@ export function theatre(canvas: HTMLCanvasElement, { active, progress, reduced }
     mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
+  }
+  const probe = new T.Vector3();
+  function place(node: T.Object3D, x: number, y: number, z: number, size: number) {
+    probe.set(x,y,z).applyMatrix4(node.matrixWorld).project(camera);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const unit = h*camera.zoom/(2*Math.tan(camera.fov*Math.PI/360)*1000);
+    return { x: (1+probe.x)*w/2, y: (1-probe.y)*h/2, size: size*unit };
   }
   let mobile = false;
   const observer = new ResizeObserver(() => {
@@ -80,6 +88,6 @@ export function theatre(canvas: HTMLCanvasElement, { active, progress, reduced }
       renderer.dispose();
     };
   }
-  return { world, camera, cut, play };
+  return { world, camera, cut, play, place };
 }
 export type Cut = ReturnType<typeof theatre>["cut"];
