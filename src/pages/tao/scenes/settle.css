@@ -29,7 +29,7 @@
   background: var(--settle-grain);
   mix-blend-mode: multiply;
   opacity: 0.64;
-  clip-path: url(#settle-pond);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M.114 .213C.136 .315 .038 .38 .07 .578C.10 .797 .237 .876 .5 .876C.763 .876 .90 .797 .93 .578C.962 .38 .864 .315 .886 .213Q.5 .109 .114 .213'/%3E%3C/svg%3E") 0 0 / 100% 100%;
 }
 .settle-bowl canvas {
   clip-path: url(#settle-pond);
@@ -62,7 +62,6 @@
       linear-gradient(#8d7a58, transparent 16%, transparent 39%, #51412d 58%, #51412d 91%, #8d7a58),
       radial-gradient(ellipse at 50% 30%, #c3b883, #786347);
   }
-  .settle-bowl::after { display: none; }
   .settle-bowl {
     top: 30%;
     left: 48%;

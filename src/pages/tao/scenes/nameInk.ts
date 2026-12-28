@@ -43,7 +43,7 @@ export function brush(c: Pen, path: string, width: number, color = pigment.ink, 
   c.restore();
 }
 
-const strokes = [
+export const strokes = [
   ["M224 53 Q249 59 259 92", 33],
   ["M375 34 Q364 71 323 105", 35],
   ["M139 131 Q275 112 441 105", 25],
@@ -161,4 +161,19 @@ export function illustration(index: number) {
     draw("M151 150 Q161 135 150 126", 2, grey);
   }
   return canvas;
+}
+
+const trails = strokes.map(([path]) => {
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  line.setAttribute("d", path);
+  const length = line.getTotalLength();
+  return Array.from({ length: 33 }, (_, i) => {
+    const { x, y } = line.getPointAtLength((i / 32) * length);
+    return { x, y };
+  });
+});
+
+export function nibAt(progress: number) {
+  const stroke = Math.min(progress * strokes.length, strokes.length - 0.001);
+  return trails[Math.floor(stroke)][Math.round((stroke % 1) * 32)];
 }

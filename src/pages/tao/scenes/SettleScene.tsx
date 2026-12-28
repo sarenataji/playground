@@ -3,6 +3,9 @@ import { MathUtils } from "three";
 import type { SceneProps } from "../stage";
 import { paperCanvas } from "../paper";
 import { Bowl } from "./settleBowl";
+import { settleLife } from "./settleLife";
+import { stillFor } from "../still";
+import { spots } from "../spots";
 import { siltLayer } from "./settleSilt";
 import "./settle.css";
 
@@ -13,6 +16,7 @@ export default function SettleScene({ progress, active, reduced }: SceneProps) {
     const el = bowl.current!;
     el.style.setProperty("--settle-grain", `url(${paperCanvas(256, 37, 3).toDataURL()})`);
     const fish = el.querySelector<SVGGElement>(".settle-carp")!;
+    const life = reduced ? null : settleLife(el, fish);
     const layer = siltLayer(el.querySelector("canvas")!);
     const { clock, mud, hand, impulse } = layer.uniforms;
     let previous = -1,
@@ -51,11 +55,12 @@ export default function SettleScene({ progress, active, reduced }: SceneProps) {
       idle += dt;
       if (idle > 0.48) cloud = Math.max(0, cloud - dt * 0.155);
       impulse.value *= Math.exp(-dt * 1.9);
-      if (p < 0.355 || progress.current < p - 0.004) quiet = 0;
+      if (p < 0.36 || progress.current < p - 0.004) quiet = 0;
       else if (!reduced) quiet += dt;
+      const thinning = life && p < 0.36 ? 0.15 * MathUtils.smoothstep(stillFor(), 2.5, 7) : 0;
       const level = Math.max(
         cloud,
-        (1 - MathUtils.smoothstep(quiet, 0, 6)) *
+        (1 - MathUtils.smoothstep(quiet, 0, 6) - thinning) *
           (0.79 + 0.19 * MathUtils.smoothstep(p, 0, 0.22)) *
           (1 - MathUtils.smoothstep(p, 0.33, 0.69)),
       );
@@ -66,6 +71,16 @@ export default function SettleScene({ progress, active, reduced }: SceneProps) {
       );
       if (!reduced) clock.value += dt;
       const t = clock.value;
+      const wide = el.offsetWidth, tall = el.offsetHeight;
+      spots.bowl = {
+        x: el.offsetLeft + wide * (0.04 + 0.025 * Math.sin(t * 0.31)),
+        y: el.offsetTop - tall * (0.285 - 0.004 * Math.sin(t * 1.4)),
+        size: wide * 0.125,
+        turn: 1.9 + 0.35 * Math.sin(t * 0.23) + impulse.value * 1.4 * Math.sin(t * 3),
+        flat: 1,
+        hold: 0.75,
+      };
+      life?.update(p, mud.value, t, dt);
       fish.setAttribute(
         "transform",
         `translate(${375 + 98 * Math.cos(t * 0.37)} ${412 + 27 * Math.sin(t * 0.61)}) rotate(${-8 + 9 * Math.sin(t * 0.7)})`,
@@ -84,6 +99,7 @@ export default function SettleScene({ progress, active, reduced }: SceneProps) {
     return () => {
       cancelAnimationFrame(frame);
       el.onpointermove = null;
+      life?.dispose();
       layer.dispose();
     };
   }, [progress, active, reduced]);

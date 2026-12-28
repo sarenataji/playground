@@ -3,6 +3,7 @@ import * as T from "three";
 import { paperLabels, treasures } from "../content";
 import type { SceneProps } from "../stage";
 import { brand, sticker, timber } from "./blockWood";
+import { blockLife } from "./blockLife";
 import "./block.css";
 
 const ease = (x: number) => T.MathUtils.smoothstep(x, 0, 1);
@@ -96,6 +97,7 @@ export default function BlockScene({ progress, active, reduced, step }: ScenePro
       scene.add(mesh);
       return mesh;
     });
+    const life = reduced ? null : blockLife(scene, group);
     let disposed = false;
     document.fonts.ready.then(() => {
       if (!disposed) dirty = true;
@@ -235,6 +237,7 @@ export default function BlockScene({ progress, active, reduced, step }: ScenePro
       });
       button.disabled = sheets.every((s) => s.manual === 1 || s.t > 0.95);
       row.current!.style.opacity = String(ease((p - 0.7) / 0.08));
+      life?.(dt, time, parts[1].wood.position.y);
       renderer.render(scene, camera);
       dirty = false;
       lastProgress = p;
@@ -253,6 +256,7 @@ export default function BlockScene({ progress, active, reduced, step }: ScenePro
       button.removeEventListener("click", next);
       scene.traverse((o) => {
         if (o instanceof T.Mesh) {
+          if (o instanceof T.InstancedMesh) o.dispose();
           o.geometry.dispose();
           o.material.map?.dispose();
           o.material.dispose();

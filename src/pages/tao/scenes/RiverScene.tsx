@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import * as T from "three";
 import type { SceneProps } from "../stage";
 import { riverWorld } from "./riverWater";
+import { riverLife } from "./riverLife";
+import { leafHeld, spots } from "../spots";
 import "./river.css";
 
 const ease = T.MathUtils.smoothstep;
@@ -69,7 +71,9 @@ export default function RiverScene({ progress, active, reduced, step }: ScenePro
     const knife = cook.querySelector("[data-knife]")!;
     const renderer = new T.WebGLRenderer({ canvas, antialias: true });
     const world = riverWorld();
+    const life = reduced ? null : riverLife(world.scene, world.leaf);
     const screen = new T.Vector3();
+    const vein = new T.Vector3();
     const camera = new T.PerspectiveCamera(45, 1, 0.1, 115);
     let w = 1,
       h = 1,
@@ -193,6 +197,7 @@ export default function RiverScene({ progress, active, reduced, step }: ScenePro
       world.uniforms.force.value = strain;
       world.uniforms.time.value = current += reduced ? 0 : dt * (1 - night * 0.89);
       world.update(depth, night);
+      life?.update(p, t, dt, pushingNow);
       const angle = 1.02 - depth * 0.78;
 
       const distance = 65 - 55 * depth;
@@ -200,10 +205,23 @@ export default function RiverScene({ progress, active, reduced, step }: ScenePro
       camera.setViewOffset(w, h, w * 0.5 - cx, h * 0.5 - cy, w, h);
       camera.position.set(0, Math.sin(angle) * distance, Math.cos(angle) * distance);
       camera.lookAt(0, 0, 0);
+      leaf.visible = reduced || !leafHeld.current;
       renderer.render(world.scene, camera);
 
+      leaf.updateMatrixWorld();
+      const tip = leaf.localToWorld(vein.set(0.06, 0.05, -0.79)).project(camera);
+      const tipX = tip.x * w, tipY = -tip.y * h;
+      const heel = leaf.localToWorld(vein.set(0.04, 0.05, 0.79)).project(camera);
+      const leanX = (tipX - heel.x * w) / 2, leanY = (tipY + heel.y * h) / 2;
       const projected = screen.copy(leaf.position).project(camera);
       target.style.transform = `translate(-50%,-50%) translate(${((1 + projected.x) * w) / 2}px,${((1 - projected.y) * h) / 2}px)`;
+      spots.riverLeaf = {
+        x: ((1 + projected.x) * w) / 2,
+        y: ((1 - projected.y) * h) / 2,
+        size: Math.hypot(leanX, leanY),
+        turn: Math.atan2(leanX, -leanY),
+        hold: 1,
+      };
     };
     frame = requestAnimationFrame(draw);
     return () => {
@@ -211,6 +229,7 @@ export default function RiverScene({ progress, active, reduced, step }: ScenePro
       observer.disconnect();
       window.removeEventListener("blur", release);
       target.onpointerdown = target.onpointermove = target.onlostpointercapture = null;
+      life?.dispose();
       world.dispose();
       renderer.dispose();
     };

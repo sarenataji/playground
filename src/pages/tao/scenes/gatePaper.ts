@@ -67,7 +67,10 @@ export function theatre(canvas: HTMLCanvasElement, { active, progress, reduced }
     renderer.setAnimationLoop(now => {
       const dt = Math.min(.05, (now - last) / 1000);
       last = now;
-      if (!active.current) return;
+      if (!active.current) {
+        p = progress.current;
+        return;
+      }
       if (!reduced) time += dt;
       p = reduced ? progress.current : T.MathUtils.damp(p, progress.current, 16, dt);
       draw(p, time, dt, mobile);

@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import { waterNames } from "../content";
 import { paperCanvas, seeded } from "../paper";
 import type { SceneProps } from "../stage";
-import { calligraphy, illustration } from "./nameInk";
+import { calligraphy, illustration, nibAt } from "./nameInk";
+import { nameLife } from "./nameLife";
+import { spots } from "../spots";
 import "./name.css";
 
 const ramp = (v: number) => Math.min(1, Math.max(0, v));
@@ -23,6 +25,7 @@ export default function NameScene({ progress, active, reduced, step }: SceneProp
     const pen = ink.getContext("2d")!;
     pen.scale(2, 2);
     const writeGlyph = calligraphy(pen);
+    const life = reduced ? null : nameLife(ctx);
     const stories = [0, 1, 2].map(illustration);
     let w = 0,
       h = 0,
@@ -59,7 +62,7 @@ export default function NameScene({ progress, active, reduced, step }: SceneProp
         button.setAttribute("aria-label", `Change name, currently ${word}`);
       }
       button.style.transform = `translate(-50%,-50%) rotate(6deg) perspective(500px) rotateY(${(angle.current - n) * 180}deg)`;
-      if (!dirty && p === last && (reduced || p <= 0.35)) return;
+      if (!life?.update(dt) && !dirty && p === last && (reduced || p <= 0.35)) return;
       dirty = false;
       if (!reduced) time += dt;
       const mobile = w <= 760;
@@ -70,6 +73,16 @@ export default function NameScene({ progress, active, reduced, step }: SceneProp
       const lift = ramp((p - 0.35) / 0.095);
       const open = ramp((p - 0.675) / 0.1);
       const write = ramp(0.15 + p * 3.15);
+      const breadthEnd = 0.22;
+      if (lift < 0.12) {
+        const nib = nibAt(write);
+        const long = size * 0.17;
+        spots.ink = {
+          x: cx + (nib.x - 250) * scale + Math.sin(0.62) * long * 0.52,
+          y: cy + (nib.y - 250) * scale - Math.cos(0.62) * long * 0.52,
+          size: long, turn: 0.62, hold: write < 1 ? 1 : 0.5,
+        };
+      }
       if (last !== p && (last < 0.28 || p < 0.28)) writeGlyph(write);
       last = p;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -109,6 +122,7 @@ export default function NameScene({ progress, active, reduced, step }: SceneProp
             );
           }
         }
+        life?.bleed(write, lift, time);
         ctx.strokeStyle = "#182b27";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -127,7 +141,15 @@ export default function NameScene({ progress, active, reduced, step }: SceneProp
         240 +
         Math.sin(y * 0.017 + 0.54 + 0.15 * Math.cos(y * 0.027)) * (130 - open * 44) -
         3 * Math.max(0, -y - 45) -
-        3 * Math.max(0, y - (mobile ? 462 : 535));
+        3 * (1 - open) * Math.max(0, y - (mobile ? 462 : 535));
+      const drift = 40 + 400 * ramp((p - 0.4) / 0.6);
+      spots.ink = {
+        x: cx + (bend(drift) - 250) * scale, y: cy + (drift - 250) * scale, size: size * 0.13,
+        turn: Math.PI + Math.atan2(bend(drift) - bend(drift + 20), 20), flat: 0.5, hold: 0.45,
+      };
+      const bank = 0.86;
+      const mouth = (h * bank - cy) / scale + 250;
+      spots.inkMouth = { x: cx + (bend(mouth) - 250) * scale, y: h * bank, size: 150 * breadthEnd * scale };
       const breadth = 1 - open * 0.82 + Math.sin(lift * Math.PI) * 1.5;
       for (let i = 0; i < 105; i++) {
         const bias = random() - 0.5;
@@ -155,6 +177,7 @@ export default function NameScene({ progress, active, reduced, step }: SceneProp
         ctx.arc(x, y, random() ** 5 * 4 + 0.45, 0, 7);
         ctx.fill();
       }
+      life?.river(bend, lift, open);
       stories.forEach((art, i) => {
         const fade = ramp((p - 0.68 - i * 0.087) / 0.084);
         if (!fade) return;

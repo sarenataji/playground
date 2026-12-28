@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NextPath } from "@/components/NextPath";
 import { prefersReducedMotion } from "@/lib/motion";
 import { chapters, reminders, type ChapterId } from "./content";
+import { Passages } from "./Passages";
+import { useStillness } from "./still";
+import { Traveller } from "./Traveller";
 import { Chapter, deckle, type SceneLoader } from "./stage";
 import "./tao.css";
 
@@ -31,6 +34,7 @@ export function Tao() {
   const [ended, setEnded] = useState(false);
   const end = useRef<HTMLElement>(null);
   const enter = useCallback((index: number) => setCurrent(index), []);
+  useStillness();
 
   useEffect(() => {
     const el = end.current;
@@ -57,6 +61,8 @@ export function Tao() {
       {chapters.map((chapter, i) => (
         <Chapter key={chapter.id} content={chapter} load={scenes[chapter.id]} index={i} reduced={reduced} onEnter={enter} />
       ))}
+      {!reduced && <Passages />}
+      {!reduced && <Traveller />}
       <section ref={end} className="tao-end" data-nav-tone="dark" aria-labelledby="tao-end-title">
         <svg className="tao-edge" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
           <path className="tao-edge-fiber" d={endEdge} transform="translate(0 -5)" />

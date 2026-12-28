@@ -4,6 +4,8 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { paperTexture, seeded } from "../paper";
 import type { SceneProps } from "../stage";
 import { makeStage, ease } from "./mountainStage";
+import { vesselLife } from "./vesselLife";
+import { spots } from "../spots";
 import "./vessel.css";
 
 const { sin, cos, PI } = Math;
@@ -75,7 +77,7 @@ function sprig(parent: T.Group) {
   return branch;
 }
 
-export default function VesselScene({ progress, active, reduced }: SceneProps) {
+export default function VesselScene({ passage, progress, active, reduced }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const node = canvas.current!;
@@ -195,6 +197,19 @@ export default function VesselScene({ progress, active, reduced }: SceneProps) {
       return { block, base: 1.36 + random() * 0.1 };
     });
     const stem = sprig(wheel);
+    const life = reduced ? null : vesselLife(pot, stem, paper);
+    let rimRadius = 0;
+    let landed = reduced || passage.current >= 0 ? 1 : 0;
+    const point = new T.Vector3();
+    const spot = (y: number, z: number, size: number, flat: number) => {
+      point.set(0, y, z).project(camera);
+      return {
+        x: ((1 + point.x) * node.clientWidth) / 2,
+        y: ((1 - point.y) * node.clientHeight) / 2,
+        size: (size * node.clientWidth) / (camera.right - camera.left),
+        flat,
+      };
+    };
     let drag: number | undefined,
       velocity = 0,
       spin = 0,
@@ -224,7 +239,7 @@ export default function VesselScene({ progress, active, reduced }: SceneProps) {
     };
     let lastSpin = Infinity,
       previous = -1;
-    const dispose = run((p, dt) => {
+    const dispose = run((p, dt, time) => {
       const shape = ease(0.01, 0.335, p),
         open = ease(0.125, 0.33, p);
       const cut = 1.23 * ease(0.337, 0.421, p) * (1 - ease(0.64, 0.704, p));
@@ -232,12 +247,19 @@ export default function VesselScene({ progress, active, reduced }: SceneProps) {
         spin += dt * (velocity + 1.24 * (1 - ease(0.23, 0.36, p)));
         velocity *= Math.exp(-4 * dt);
       }
-      if (Math.abs(lastSpin - spin) < 0.0001 && Math.abs(previous - p) < 0.000001) return false;
+      const total = mix(0.48, 1.42, shape);
+      const arrived = reduced || passage.current > -0.004;
+      landed = arrived ? Math.min(1, landed + dt * 1.9) : 0;
+      const plop = reduced ? 1 : 1 - Math.exp(-6 * landed) * cos(landed * 9);
+      wheel.visible = arrived;
+      pot.visible = landed > 0;
+      pot.scale.set(2 - plop, Math.max(0.01, plop), 2 - plop);
+      const moving = life?.(dt, time, total, rimRadius);
+      if (Math.abs(lastSpin - spin) < 0.0001 && Math.abs(previous - p) < 0.000001) return moving ?? false;
       lastSpin = spin;
       previous = p;
       wheel.rotation.y = spin;
       clayMap.offset.x = -spin / (2 * PI);
-      const total = mix(0.48, 1.42, shape);
       const outer: number[][] = [],
         inner: number[][] = [];
       const bottom = mix(total - 0.012, 0.106, open);
@@ -251,6 +273,7 @@ export default function VesselScene({ progress, active, reduced }: SceneProps) {
       }
       const lip = outer[rows][0],
         inside = inner[rows][0];
+      rimRadius = (lip + inside) / 2;
       wall(
         [[0, 0.001], ...outer, [(lip + inside) / 2, total + 0.019], ...inner.slice().reverse(), [0, bottom]],
         cut,
@@ -323,12 +346,15 @@ export default function VesselScene({ progress, active, reduced }: SceneProps) {
       const center = 0.23 + 0.35 * shape + 0.21 * ease(0.68, 0.8, p);
       camera.position.set(0, center + 5 * sin(pitch), 5 * cos(pitch));
       camera.lookAt(0, center, 0);
+      camera.updateMatrixWorld();
+      if (p < 0.01) spots.wheel = spot(0, 0, 0.98, sin(pitch));
+      spots.rim = spot(total + 0.015, rimRadius, 0.1, 0);
     });
     return () => {
       node.onpointerdown = node.onpointermove = node.onlostpointercapture = node.onkeydown = null;
       dispose();
     };
-  }, [active, progress, reduced]);
+  }, [active, progress, passage, reduced]);
   return (
     <canvas
       className="vessel-view"

@@ -3,6 +3,8 @@ import * as T from "three";
 import { paperTexture, seeded } from "../paper";
 import type { SceneProps } from "../stage";
 import { ease, makeStage } from "./mountainStage";
+import { mountainLife } from "./mountainLife";
+import { spots } from "../spots";
 import "./mountain.css";
 
 const { sin, cos, abs, sqrt, PI } = Math;
@@ -67,7 +69,7 @@ function terrain() {
   return { mesh, side, flat, seeds };
 }
 
-export default function MountainScene({ progress, active, reduced, step }: SceneProps) {
+export default function MountainScene({ passage, progress, active, reduced, step }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const left = useRef<HTMLSpanElement>(null),
@@ -173,6 +175,7 @@ export default function MountainScene({ progress, active, reduced, step }: Scene
       new T.MeshBasicMaterial({ color: 0xffda86, map: paperTexture(), transparent: true }),
     );
     scene.add(sun);
+    const life = reduced ? null : mountainLife(island, window.material);
     let manual = 0,
       origin = -1,
       angle = -1,
@@ -192,21 +195,34 @@ export default function MountainScene({ progress, active, reduced, step }: Scene
       angle = reduced || weight === 1 || previous < 0 ? target : T.MathUtils.damp(angle, target, 18, dt);
       const still = abs(before - angle) < 0.00001 && abs(previous - p) < 0.000001;
       previous = p;
-      if (!resized && still && (reduced || rise === 0)) return false;
+      const seeds = ease(0.54, 0.61, p);
+      const moving = life?.(dt, time, flat, seeds);
+      if (!moving && !resized && still && (reduced || rise === 0)) return false;
       if (weight < 1) input.value = String(Math.round(angle * 100));
       hill.side.value = T.MathUtils.lerp(T.MathUtils.clamp(angle * 12, -1, 1), 1, ease(0.53, 0.59, p));
       hill.flat.value = flat;
-      hill.seeds.value = ease(0.54, 0.61, p);
+      hill.seeds.value = seeds;
       hill.mesh.scale.y = 1 - 0.999 * flat;
       details.scale.y = 1 - 0.999 * flat;
       details.visible = flat < 0.96;
-      window.material.emissive.set("#ffad36").multiplyScalar(2 * hill.seeds.value);
+      if (!life) window.material.emissive.set("#ffad36").multiplyScalar(2 * hill.seeds.value);
       island.rotation.y = -0.88 * (1 - rise) + rise * ((p - 0.8) * 3 + time * 0.055);
       const pitch = 0.46 + rise * (PI / 2 - 0.4601),
         center = 0.48 * (1 - rise);
       camera.position.set(0, center + 5 * sin(pitch), 5 * cos(pitch));
       camera.lookAt(0, center, 0);
       camera.updateMatrixWorld();
+      island.visible = reduced || passage.current <= 0.002;
+      if (flat === 1) {
+        const hub = new T.Vector3(0, center, 0).project(camera);
+        const node = canvas.current!;
+        spots.disc = {
+          x: ((1 + hub.x) * node.clientWidth) / 2,
+          y: ((1 - hub.y) * node.clientHeight) / 2,
+          size: (1.007 * node.clientWidth) / (camera.right - camera.left),
+          turn: island.rotation.y,
+        };
+      }
       sun.position.set(angle * 0.91, 1.06 - 0.68 * angle * angle, -1.12);
       sun.quaternion.copy(camera.quaternion);
       sun.material.opacity = 1 - ease(0.68, 0.76, p);
@@ -224,7 +240,7 @@ export default function MountainScene({ progress, active, reduced, step }: Scene
       input.oninput = null;
       dispose();
     };
-  }, [progress, active, reduced]);
+  }, [progress, active, passage, reduced]);
   return (
     <>
       <canvas className="mountain-view" ref={canvas} aria-hidden="true" />

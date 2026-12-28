@@ -104,9 +104,10 @@ export default function GateScene({ progress, active, reduced }: SceneProps) {
       const water = ease(p,.965,.999);
       reflection.visible = water>0;
       reflection.material.opacity = water;
-      spots.bough = place(hills,322,128,-44,54);
+      if(intro>.84) spots.bough = place(hills,322,128,-44,54);
     });
     return ()=>{
+      delete spots.bough;
       window.removeEventListener("pointermove",move);
       dispose();
     };

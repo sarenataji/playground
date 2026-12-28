@@ -21,3 +21,13 @@ Rules to keep:
 - Separate legend from evidence. Lao Tzu’s life is uncertain. Do not present retellings as quotations.
 
 Files: copy and thresholds in `src/pages/tao/content.ts`; scroll shell in `stage.tsx`; pigments and paper in `paper.ts`; one scene per chapter in `scenes/`. Scenes mount one viewport before they are needed and release their WebGL context after.
+
+## What joins the chapters
+
+- `Traveller.tsx`: one leaf travels the whole page. `route` holds its resting points for each chapter. Scenes publish live positions in `spots.ts` (the pine bough, the brush tip, the bowl, the boat). In the river chapter the 3D leaf takes over, and `leafHeld` decides which leaf shows.
+- `Passages.tsx`: hand-offs drawn while two chapters share the screen. Ink runs down to the mountain, the yin-yang disc becomes the potter’s wheel, water from the pot becomes the river, and the river pours into the bowl.
+- `passage` in `SceneProps`: -1 before a chapter arrives, 0 while it holds the screen, 1 when it has left.
+- `still.ts` and `scenes/*Life.ts`: `stillFor()` gives the seconds since the last input. Each scene adds life at about 2.5, 5 and 10 seconds of stillness.
+- `gateLife.ts`: the pop-up opening and the living valley.
+
+Reduced motion removes the leaf, the hand-offs, the opening and the stillness life. Every chapter must stay complete without them.

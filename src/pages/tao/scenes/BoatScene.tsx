@@ -4,6 +4,8 @@ import { situations, type Situation } from "../content";
 import { paperCanvas, seeded } from "../paper";
 import type { SceneProps } from "../stage";
 import { ease, group, theatre } from "./gatePaper";
+import { boatLife } from "./boatLife";
+import { spots } from "../spots";
 import "./boat.css";
 
 function inscription() {
@@ -40,10 +42,11 @@ export default function BoatScene({ active, progress, step, reduced }: SceneProp
   const [choice,setChoice] = useState<Situation>();
   const request = useRef<{value?: Situation}>({});
   useEffect(()=>{
-    const { world,play,cut,camera } = theatre(canvas.current!,{active,progress,reduced});
+    const { world,play,cut,camera,place } = theatre(canvas.current!,{active,progress,reduced});
     const random = seeded(589);
     const view = group(world);
     const landscape = group(view);
+    const life = reduced ? null : boatLife(landscape,cut);
     cut(landscape,"M-81 -55a81 81 0 1 0 162 0a81 81 0 1 0 -162 0","#ffedbd",-320);
     cut(landscape,"M-1750 42V-21Q-805 -133 -654 -108L-521 -46Q-412 -146 -336 -75Q-222 -58 -148 -8L-48 10Q89 22 184 -51Q228 -68 260 -61Q345 -139 395 -113L588 -23L1250 -84V50Z","#a6878d",-211);
     cut(landscape,"M-1800 50V-84Q-668 -43 -576 -68Q-419 -83 -356 -21Q-238 -48 -199 -10L-139 1L-65 28H89Q214 13 278 -23Q345 -14 382 -58Q410 -79 498 -63L950 -115V55Z","#666985",-159);
@@ -98,11 +101,16 @@ export default function BoatScene({ active, progress, step, reduced }: SceneProp
       const land = ease(t,.76,1);
       camera.position.y = mobile ? 14+away*44 : 0;
       landscape.position.y = mobile ? 16 : 0;
+      life?.(time,dt,mobile);
       const size = (mobile ? .93 : .78)*(1-.92*away);
       const y = (mobile ? 151 : 135)-47*fold+91*land;
       const base = y*(1-away)+39*away+Math.sin(time*1.7)*3*land;
       boat.position.set(48*Math.sin(away*Math.PI*2),base,56-away*105);
       boat.scale.setScalar(size);
+      spots.boat = {
+        ...place(view,boat.position.x+size*(mobile ? 120 : 140),base+size*(mobile ? 128 : 142)+3*Math.sin(time*1.3+1),boat.position.z,size*84),
+        turn: -.9+.2*Math.sin(time*.4), flat: 1, hold: .7,
+      };
       boat.rotation.set(-.17+.12*fold,.24*Math.sin(fold*Math.PI)+.08*land,.025*Math.sin(time)*land);
       halves.forEach(({sheet,corners,face},i)=>{
         sheet.rotation.x = i ? -.13*fold : Math.PI*.91*ease(t,.23,.57);

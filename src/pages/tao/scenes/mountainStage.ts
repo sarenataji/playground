@@ -49,7 +49,10 @@ export function makeStage(
     renderer.setAnimationLoop((now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!active.current) return;
+      if (!active.current) {
+        p = progress.current;
+        return;
+      }
       if (!reduced) time += dt;
       p = reduced ? progress.current : T.MathUtils.damp(p, progress.current, 12, dt);
       if (draw(p, dt, time, dirty) === false && !dirty) return;
