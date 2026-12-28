@@ -1,0 +1,48 @@
+.block-canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.block-peel,
+.block-row {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: var(--ui);
+  touch-action: pan-y;
+}
+.block-peel {
+  background: #fff1d9;
+  color: #702410;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 0 1.6rem;
+  border-radius: 30px;
+  cursor: pointer;
+}
+.block-peel:hover {
+  background: #ffe0ae;
+}
+.block-peel:disabled {
+  visibility: hidden;
+}
+.block-row:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  font-size: clamp(0.83rem, 1.12vw, 1.12rem);
+  line-height: 1.23;
+  text-wrap: balance;
+}
+.block-row div {
+  padding: 5px;
+}
+.block-row strong {
+  display: block;
+  font: 500 clamp(1.05rem, 2vw, 2rem)/1.35 var(--display);
+  margin-bottom: 4px;
+}
+.block-row div:focus-visible,
+.block-peel:focus-visible {
+  outline: 2px solid #ffe3ad;
+  outline-offset: 5px;
+}
