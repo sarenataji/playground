@@ -1,0 +1,74 @@
+.river-world,
+.river-world canvas,
+.river-world::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.river-world::after {
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(#174f49, transparent 15%, transparent 85%, #174f49),
+    linear-gradient(90deg, #174f49 3%, #174f49eb 32%, transparent 56%, transparent 92%, #174f4999);
+}
+.river-target {
+  position: absolute;
+  left: 0;
+  top: 0;
+  touch-action: none;
+  cursor: grab;
+  z-index: 1;
+}
+.river-target:active {
+  cursor: grabbing;
+}
+.river-push {
+  position: absolute;
+  z-index: 1;
+  left: 69%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  background: #fae9bb;
+  color: #193d34;
+  padding: 0 22px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 40px;
+  font: 500 16px var(--ui);
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+  white-space: nowrap;
+}
+.river-push:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 5px;
+}
+.river-push:is(:hover, :active) {
+  background: #ffbf61;
+}
+.river-cook {
+  position: absolute;
+  left: 69%;
+  top: 50%;
+  width: min(48vw, 70svh);
+  filter: drop-shadow(5px 13px 12px #12231c55);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .river-world::after {
+    background: linear-gradient(#174f49, transparent 14%, transparent 43%, #174f49 65%);
+  }
+  .river-push {
+    left: 48%;
+    bottom: 40%;
+  }
+  .river-cook {
+    top: 31%;
+    left: 48%;
+    width: min(86vw, 40svh);
+  }
+}
