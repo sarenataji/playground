@@ -6,14 +6,14 @@ Visitors write private notes at `/leave-a-note`. The owner’s `/my-notes` link 
 
 The public site remains at `https://sarena-playground.vercel.app`. Its guestbook now uses **Cloudflare Workers + D1**, in Laurent’s account (`laurent.lucian@gmail.com`, account `e10330ae87e731bb6a8dd05cef749390`). The account email does not grant access to the notes wall.
 
-- Worker: `sarena-notes`, `https://sarena-notes.llabs.workers.dev`.
+- Worker: `sarena-notes`, `https://sarena-notes.olaurent.workers.dev`.
 - D1: `sarena-playground-notes`, ID `b6c940c6-5e42-479c-a8e4-bfd950d6cbe9`, binding `DB`.
 - Cloudflare Access app: **Sarena private notes**, ID `9a829dd0-f809-4607-801b-45b395dd9623`.
 - Access team: `laurentlo.cloudflareaccess.com`.
 - Policy: **Sarena only**, ID `8c54a4ee-c767-4aa6-965c-3dd50be91c05`. Allows exactly `sarenataji@gmail.com`.
-- Login: Cloudflare One-time PIN, emailed to the owner, with a 24-hour application session.
+- Login: Cloudflare One-time PIN, emailed to the owner, with a 730-hour (about one month) application session, extended on 2026-11-09. Existing sessions may need one fresh sign-in to receive the longer duration. Clearing cookies, private browsing, or revoked sessions can still require another login.
 
-Access protects `sarena-notes.llabs.workers.dev/my-notes` and `sarena-notes.llabs.workers.dev/api/private/*`. Keep the submission and authenticated backup-import endpoints outside those paths. Never broaden the owner policy to Everyone or a whole email domain.
+Access protects `sarena-notes.olaurent.workers.dev/my-notes` and `sarena-notes.olaurent.workers.dev/api/private/*`. After the account subdomain changed from `llabs` to `olaurent`, the site URLs were updated on 2026-10-27 and the Access application domains were repaired on 2026-11-09 using the authenticated `cf` CLI. Anonymous requests redirect to the email-code login; the exact owner-only policy and application audience were preserved. The Worker’s static wall bundle was also rebuilt and deployed on 2026-11-09 with `VITE_NOTES_ORIGIN=https://sarena-notes.olaurent.workers.dev`; the old bundle otherwise redirected authenticated owners back to `llabs`. When changing the notes hostname, update Access, Vercel configuration, and the Worker’s built assets together. Keep the submission and authenticated backup-import endpoints outside those paths. Never broaden the owner policy to Everyone or a whole email domain.
 
 The Worker independently verifies Access JWT signatures, issuer, audience, expiry, and the exact owner email. Without Access configuration or a valid owner token, private requests fail closed. Database credentials and shared secrets never enter the browser. Owner mutations require a matching Origin and can change only read status, favorite, or archive, or delete a note.
 
