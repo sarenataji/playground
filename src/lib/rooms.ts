@@ -301,4 +301,11 @@ rooms.push({
   bloom: "#dedfc5", sky: "#e5d5ee", invert: false, inkRgb: [0.3, 0.42, 0.32],
 });
 
+rooms.push({
+  path: "/tao", id: "tao", name: "The Way", verb: "Flow",
+  note: "Taoism, learned by watching a river.",
+  paper: "#c9dad0", ink: "#16302d", dust: "#4f6a63", accent: "#2f7f69",
+  bloom: "#dda866", sky: "#8fb4cc", invert: false, inkRgb: [0.12, 0.34, 0.33],
+});
+
 export const destinations = rooms.filter((r) => r.id !== "home" && r.id !== "rooms");

@@ -40,6 +40,7 @@ const roomModules = {
   "/bloom": () => import("./components/Bloom").then((m) => ({ default: m.Bloom })),
   "/hum": () => import("./components/Hum").then((m) => ({ default: m.Hum })),
   "/witness": () => import("./pages/Witness").then((m) => ({ default: m.Witness })),
+  "/tao": () => import("./pages/tao/Tao").then((m) => ({ default: m.Tao })),
 };
 const LeaveNote = lazy(roomModules["/leave-a-note"]);
 const NoteWall = lazy(roomModules["/my-notes"]);
@@ -52,6 +53,7 @@ const Pond = lazy(roomModules["/pond"]);
 const Bloom = lazy(roomModules["/bloom"]);
 const Hum = lazy(roomModules["/hum"]);
 const Witness = lazy(roomModules["/witness"]);
+const Tao = lazy(roomModules["/tao"]);
 
 function RouteReady({ children, path }: { children: ReactNode; path: string }) {
   useEffect(() => {
@@ -82,6 +84,8 @@ function RouteBody({ path }: { path: string }) {
       return <Layers />;
     case "/witness":
       return <Witness />;
+    case "/tao":
+      return <Tao />;
     case "/":
     case "/playground":
       return <OriginalHome />;
@@ -276,7 +280,7 @@ export default function App() {
           path === "/" || path === "/playground" ? " is-scroll-home" : ""
         }`}
       >
-        {!notesPage && path !== "/" && path !== "/playground" && <Atmosphere />}
+        {!notesPage && path !== "/" && path !== "/playground" && path !== "/tao" && <Atmosphere />}
         {!notesPage && path !== "/witness" && <Nav />}
         <Suspense fallback={<main className="page" style={{ minHeight: "100svh" }} aria-busy="true"><p role="status" className="lede">Opening the room…</p></main>}>
           <RouteReady key={path} path={path}><RouteBody path={path} /></RouteReady>
