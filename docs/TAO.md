@@ -31,3 +31,9 @@ Files: copy and thresholds in `src/pages/tao/content.ts`; scroll shell in `stage
 - `gateLife.ts`: the pop-up opening and the living valley.
 
 Reduced motion removes the leaf, the hand-offs, the opening and the stillness life. Every chapter must stay complete without them.
+
+## The words
+
+- Headings use Kaisei Tokumin, a brush-cut serif. Reading text uses Gowun Batang. Chinese characters and their sounds use LXGW WenKai TC. `tao.css` sets them through `--display`, `--ui` and `--brush`, so scene labels follow. The font requests list the exact characters they load. Add new characters there.
+- One thought shows at a time, straight on the scene, with no card behind it. Words arrive in reading order, like ink that settles.
+- “Try it” is its own moment in the last half of the final beat. Scenes do not receive it as a `step`.

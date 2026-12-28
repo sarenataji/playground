@@ -93,7 +93,7 @@ export function sticker(label: string, width: number, height: number, paper: str
   c.globalCompositeOperation = "source-over";
   c.scale(1, width / height);
   c.fillStyle = "#312719";
-  c.font = `500 ${Math.min(((512 * height) / width) * 0.54, 885 / label.length)}px Outfit, sans-serif`;
+  c.font = `700 ${Math.min(((512 * height) / width) * 0.54, 885 / label.length)}px "Gowun Batang", Georgia, serif`;
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.fillText(label, 256, (256 * height) / width, 450);

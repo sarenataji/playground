@@ -32,6 +32,14 @@ export const deckle = (seed: number) => {
   return `M0,60 L${points.join(" L")} L1200,60 Z`;
 };
 
+const words = (text: string, start: number, pace: number) =>
+  text.split(" ").flatMap((word, i) => [
+    i ? " " : "",
+    <span key={i} className="tao-word" style={{ "--delay": start + i * pace } as CSSProperties}>{word}</span>,
+  ]);
+
+const stateOf = (index: number, current: number) => (index === current ? "on" : index < current ? "past" : "next");
+
 export function Chapter({ content, load, index, reduced, onEnter }: {
   content: ChapterContent;
   load: SceneLoader;
@@ -47,7 +55,8 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
   const [step, setStep] = useState(0);
   const Scene = useMemo(() => lazy(load), [load]);
   const edge = useMemo(() => deckle(index * 1.7 + 1), [index]);
-  const { beats } = content;
+  const [carrying, setCarrying] = useState(false);
+  const { beats, carry } = content;
 
   useEffect(() => {
     const el = section.current;
@@ -61,6 +70,7 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
       passage.current = bounds.top > 0 ? -Math.min(1, bounds.top / view) : bounds.bottom < view ? Math.min(1, 1 - bounds.bottom / view) : 0;
       el.style.setProperty("--p", value.toFixed(4));
       setStep(beats.reduce((last, beat, i) => (value >= beat.at ? i : last), 0));
+      setCarrying(value >= (1 + beats[beats.length - 1].at) / 2);
       if (bounds.top < window.innerHeight * 0.5 && bounds.bottom > window.innerHeight * 0.5) onEnter(index);
     };
     const sight = new IntersectionObserver(([entry]) => {
@@ -80,6 +90,7 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
     };
   }, [beats, index, onEnter]);
 
+  const shown = carry && carrying ? beats.length : step;
   const Heading = index === 0 ? "h1" : "h2";
 
   return (
@@ -109,12 +120,18 @@ export function Chapter({ content, load, index, reduced, onEnter }: {
         </div>
         <div className="tao-copy">
           {beats.map((beat, i) => (
-            <div key={beat.at} className="tao-beat" data-state={i === step ? "on" : i < step ? "past" : "next"}>
-              {beat.title && (i === 0 ? <Heading>{beat.title}</Heading> : <h3>{beat.title}</h3>)}
-              <p>{beat.text}</p>
-              {content.carry && i === beats.length - 1 && <p className="tao-carry"><b>Try it</b>{content.carry}</p>}
+            <div key={beat.at} className="tao-beat" data-state={stateOf(i, shown)}>
+              {beat.title && (i === 0 ? <Heading>{words(beat.title, 120, 70)}</Heading> : <h3>{words(beat.title, 120, 70)}</h3>)}
+              <p>{words(beat.text, 420, 18)}</p>
             </div>
           ))}
+          {carry && (
+            <div className="tao-beat tao-carry" data-state={stateOf(beats.length, shown)}>
+              <b>Try it</b>
+              <svg viewBox="0 0 152 16" preserveAspectRatio="none" aria-hidden="true"><path d="M1 9C14 3 34 4 58 5.5S112 4 151 6.8C126 7.6 104 9.4 78 10.2S20 14 1 9Z" /></svg>
+              <p>{words(carry, 260, 45)}</p>
+            </div>
+          )}
         </div>
         <p className="tao-glyph" aria-hidden="true"><span lang="zh-Hant">{content.glyph}</span><small>{content.sound}</small></p>
       </div>

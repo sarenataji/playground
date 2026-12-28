@@ -38,7 +38,8 @@
 }
 .block-row strong {
   display: block;
-  font: 500 clamp(1.05rem, 2vw, 2rem)/1.35 var(--display);
+  font: 500 clamp(0.98rem, 2vw, 2rem)/1.35 var(--display);
+  white-space: nowrap;
   margin-bottom: 4px;
 }
 .block-row div:focus-visible,

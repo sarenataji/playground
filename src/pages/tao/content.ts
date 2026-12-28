@@ -62,7 +62,7 @@ export const chapters: ChapterContent[] = [
   },
   {
     id: "river", glyph: "無為", sound: "wú wéi", label: "Wu wei",
-    ground: "#174f49", ink: "#e6f2e6", tone: "dark", side: "left", length: 760,
+    ground: "#174f49", ink: "#e6f2e6", tone: "dark", side: "left", length: 860,
     beats: [
       { at: 0, title: "Wu wei", text: "Say “woo way.” It means “not forcing.” It is the heart of Taoist practice." },
       { at: 0.15, title: "First, force it.", text: "Drag the leaf upstream. Feel how much it takes to go nowhere." },
