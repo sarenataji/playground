@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap&text=%E9%96%80%E9%81%93%E9%99%B0%E9%99%BD%E5%99%A8%E7%84%A1%E7%82%BA%E9%9D%9C%E6%A8%B8%E8%88%9F%E6%B0%B4%E6%85%88%E5%84%89%E8%AE%93");
+
+html[data-room="tao"], html[data-room="tao"] body { overflow-x: clip; }
+.tao { --brush: "LXGW WenKai TC", "Kaiti TC", "Songti TC", serif; position: relative; margin-top: calc(-1 * var(--nav-h)); }
+
+.tao-chapter { position: relative; height: var(--length); background: var(--ground); color: var(--ink); }
+.tao-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; background: var(--ground); }
+.tao-scene { position: absolute; inset: 0; }
+.tao-scene > canvas { display: block; }
+.tao-edge { position: absolute; z-index: 3; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(26px, 4.2vw, 60px); fill: var(--ground); pointer-events: none; filter: drop-shadow(0 -5px 7px #0c1a1a2e); }
+.tao-edge-fiber { fill: color-mix(in srgb, var(--ground) 45%, white); }
+
+.tao-copy { position: absolute; z-index: 2; inset: 0; display: grid; align-items: center; padding: var(--nav-h) calc(var(--gutter) + 34px) 40px var(--gutter); pointer-events: none; }
+.tao-beat { grid-area: 1 / 1; width: min(27rem, 36vw); transition: opacity .5s var(--ease), transform .9s var(--ease); }
+.is-right .tao-beat { justify-self: end; }
+.tao-beat[data-state="past"] { opacity: 0; transform: translateY(-34px); transition-duration: .3s, .6s; }
+.tao-beat[data-state="next"] { opacity: 0; transform: translateY(34px); transition-duration: .3s, .6s; }
+.tao-beat[data-state="on"] { transition-delay: .16s; }
+.tao-beat :is(h1, h2, h3) { margin: 0; font: 500 clamp(2.1rem, 3.7vw, 3.6rem)/1.06 var(--display); letter-spacing: -.015em; text-wrap: balance; }
+.tao-beat h1 { font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: .98; }
+.tao-beat p { margin: 1.1rem 0 0; font-size: clamp(1.05rem, 1.25vw, 1.22rem); line-height: 1.55; text-wrap: pretty; }
+.tao-beat .tao-carry { margin-top: 1.7rem; padding: 1rem 1.2rem 1.1rem; background: var(--ink); color: var(--ground); border-radius: 3px 16px 4px 12px; font-size: 1.05rem; }
+.tao-carry b { display: block; font-weight: 600; font-size: .92rem; margin-bottom: .2rem; }
+
+.tao-glyph { position: absolute; z-index: 2; margin: 0; bottom: 28px; left: var(--gutter); display: flex; align-items: center; gap: .7rem; pointer-events: none; }
+.is-right .tao-glyph { left: auto; right: calc(var(--gutter) + 34px); }
+.tao-glyph span { font: 700 1.9rem/1 var(--brush); }
+.tao-glyph small { font-size: .92rem; }
+
+.tao-stream { position: fixed; z-index: 12; right: 14px; top: 50%; width: 28px; height: 312px; margin-top: -156px; color: #16302d; transition: color .5s, opacity .4s, visibility .4s; }
+.tao-stream[data-tone="dark"] { color: #eef5ee; }
+.tao-stream[data-hidden="true"] { opacity: 0; visibility: hidden; }
+.tao-stream svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.tao-stream svg path:first-child { opacity: .3; }
+.tao-stream-water { stroke-width: 2.6; stroke-dasharray: 1; transition: stroke-dashoffset .9s var(--ease); }
+.tao-stream a { position: absolute; width: 32px; height: 38px; margin: -19px 0 0 -16px; display: grid; place-items: center; }
+.tao-stream a i { width: 7px; height: 6px; border-radius: 55% 45% 50% 50%; background: currentColor; transition: transform .5s var(--ease); }
+.tao-stream a[aria-current] i { transform: scale(1.9); }
+.tao-stream a span { position: absolute; right: 34px; padding: .4rem .75rem; border-radius: 10px; background: #16302d; color: #eef5ee; font-size: .92rem; white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
+.tao-stream a:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
+
+.tao-end { position: relative; z-index: 1; padding: clamp(5rem, 11vw, 9rem) var(--gutter); background: #16302d; color: #e8f0ea; }
+.tao-end h2 { margin: 0 0 clamp(2.5rem, 5vw, 4.5rem); font: 500 clamp(2.4rem, 5vw, 4.6rem)/1.02 var(--display); letter-spacing: -.015em; }
+.tao-end dl { margin: 0; display: grid; gap: .3rem; }
+.tao-end dl > div { display: grid; grid-template-columns: 6rem 1fr 1.3fr; align-items: center; padding: 1rem 0; }
+.tao-end dl span { font: 700 2rem/1 var(--brush); color: #dda866; }
+.tao-end dt { font-size: clamp(1rem, 1.3vw, 1.2rem); color: #b9cec4; }
+.tao-end dd { margin: 0; font: 400 clamp(1.35rem, 2.3vw, 2.1rem)/1.2 var(--display); }
+.tao-end > p { max-width: 38rem; margin: clamp(2.5rem, 5vw, 4rem) 0 0; color: #b9cec4; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .tao-copy { align-items: end; padding: 0 38px 84px var(--gutter); }
+  .tao-beat, .is-right .tao-beat { width: 100%; justify-self: start; }
+  .tao-beat :is(h2, h3) { font-size: clamp(1.75rem, 7.6vw, 2.3rem); }
+  .tao-beat h1 { font-size: clamp(3rem, 15vw, 4.2rem); }
+  .tao-beat p { margin-top: .7rem; font-size: 1rem; line-height: 1.45; }
+  .tao-beat .tao-carry { margin-top: .9rem; padding: .75rem .95rem; font-size: .98rem; }
+  .tao-glyph, .is-right .tao-glyph { left: var(--gutter); right: auto; bottom: 26px; }
+  .tao-stream { right: 4px; }
+  .tao-stream a span { display: none; }
+  .tao-end dl > div { grid-template-columns: 4.4rem 1fr; }
+  .tao-end dl span { grid-row: span 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tao-beat, .tao-stream-water, .tao-stream a i, .tao-stream a span { transition: opacity .2s; transform: none !important; }
+}
