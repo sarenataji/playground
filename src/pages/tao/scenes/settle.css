@@ -1,0 +1,78 @@
+.settle-world {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#8d7a58, transparent 17%, transparent 84%, #8d7a58),
+    radial-gradient(ellipse 48% 74% at 30% 45%, #ccbb83, #98825b 46%, #584a34 80%, #473924);
+  touch-action: pan-y;
+}
+.settle-bowl {
+  position: absolute;
+  left: 30%;
+  top: 48%;
+  width: min(52vw, 81svh);
+  aspect-ratio: 8/7;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+.settle-bowl svg,
+.settle-bowl canvas,
+.settle-bowl::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.settle-bowl::after {
+  content: "";
+  background: var(--settle-grain);
+  mix-blend-mode: multiply;
+  opacity: 0.64;
+  clip-path: url(#settle-pond);
+}
+.settle-bowl canvas {
+  clip-path: url(#settle-pond);
+  opacity: var(--settle-alpha, 1);
+}
+.settle-world button {
+  position: absolute;
+  left: 30%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  padding: 0 32px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 40px;
+  color: #403420;
+  background: #fbf6e6;
+  font: 500 16px var(--ui);
+  cursor: pointer;
+}
+.settle-world button:hover {
+  background: #ffdc98;
+}
+.settle-world button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .settle-world {
+    background:
+      linear-gradient(#8d7a58, transparent 16%, transparent 39%, #51412d 58%, #51412d 91%, #8d7a58),
+      radial-gradient(ellipse at 50% 30%, #c3b883, #786347);
+  }
+  .settle-bowl::after { display: none; }
+  .settle-bowl {
+    top: 30%;
+    left: 48%;
+    width: min(96vw, 49svh);
+  }
+  .settle-world button {
+    left: 48%;
+    bottom: auto;
+    top: 49%;
+  }
+}
+
+.tao-settle .tao-carry { color: #453826; }
