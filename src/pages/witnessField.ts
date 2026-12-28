@@ -14,18 +14,18 @@ export const feelingLooks: Record<Feeling, { color: string; jitter: number; spee
   anger: { color: "#bd4a30", jitter: .15, speed: 2.6, rise: .1 },
   joy: { color: "#dc9c35", jitter: .11, speed: .9, rise: .16 },
 };
-export const pathColors = { message: "#b0714f", window: "#8fa58c", cup: "#cf9d4c" };
 
 export function createGrade(selfMap: THREE.Texture) {
   const uniforms = {
-    uTime: { value: 0 }, uMood: { value: 0 }, uPulse: { value: 0 }, uFill: { value: 0 }, uSelf: { value: 0 }, uFeather: { value: 0 }, uGlow: { value: 0 },
+    uTime: { value: 0 }, uMood: { value: 0 }, uPulse: { value: 0 }, uFill: { value: 0 }, uSelf: { value: 0 }, uFeather: { value: 0 }, uGlow: { value: 0 }, uFocus: { value: 0 }, uSpot: { value: new THREE.Vector2(.5, .4) }, uReach: { value: .2 },
     uFeeling: { value: new THREE.Color(feelingLooks.worry.color) }, uSelfMap: { value: selfMap },
   };
   const apply = (material: THREE.MeshBasicMaterial) => {
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, uniforms);
       shader.fragmentShader = `
-        uniform float uTime, uMood, uPulse, uFill, uSelf, uFeather, uGlow;
+        uniform float uTime, uMood, uPulse, uFill, uSelf, uFeather, uGlow, uFocus, uReach;
+        uniform vec2 uSpot;
         uniform vec3 uFeeling;
         uniform sampler2D uSelfMap;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -35,11 +35,15 @@ export function createGrade(selfMap: THREE.Texture) {
         }
         ${shader.fragmentShader}`.replace("#include <map_fragment>", `#include <map_fragment>
         vec3 view = mix(diffuseColor.rgb, texture2D(uSelfMap, vMapUv).rgb, uSelf);
+        vec3 untouched = view;
         float reach = length((vMapUv - vec2(.5, .42)) * vec2(1.25, 1.));
         float luma = dot(view, vec3(.2126, .7152, .0722));
         view = mix(view, luma * vec3(.62, .82, 1.02), uMood * .78);
-        view *= 1. - uMood * (.2 + .74 * smoothstep(.1, .62, reach));
-        view += vec3(.3, .055, .02) * uPulse * smoothstep(.16, .7, reach);
+        view *= 1. - uMood * (.24 + .52 * smoothstep(.16, .68, reach));
+        float chest = length((vMapUv - vec2(.5, 0.)) * vec2(1.5, 1.)) / .36;
+        view += (vec3(.72, .17, .05) * exp(-chest * chest) + vec3(.2, .035, .015) * smoothstep(.2, .7, reach)) * uPulse;
+        float inLight = 1. - smoothstep(uReach * .3, uReach, length((vMapUv - uSpot) * vec2(1.5, 1.)));
+        view = mix(view, mix(luma * vec3(.15, .19, .23), untouched * 1.35, inLight), uFocus);
         view *= 1. + uGlow * vec3(.34, .24, .08);
         float drift = noise(vMapUv * 3.2 + vec2(uTime * .16, -uTime * .1)) * .65 + noise(vMapUv * 7.5 - uTime * .2) * .35;
         view = mix(view, uFeeling * (.45 + drift * .95), uFill * (.74 + drift * .26));
@@ -136,7 +140,7 @@ export function createDissolve(own: Own, figure: THREE.Object3D, skip: Set<THREE
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
   geometry.setAttribute("seed", new THREE.Float32BufferAttribute(seed, 4));
-  const uniforms = { uTime: { value: 0 }, uOpen: { value: 0 }, uAlpha: { value: 0 }, uHeight: { value: 800 }, uPath: { value: new THREE.Color(pathColors.window) } };
+  const uniforms = { uTime: { value: 0 }, uOpen: { value: 0 }, uAlpha: { value: 0 }, uHeight: { value: 800 }, uPath: { value: new THREE.Color("#8fa58c") } };
   const material = own.material(new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: `

@@ -1,15 +1,14 @@
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { cameraProgressAt, localProgress, phaseAt, type Attention, type SceneState } from "./witnessExperience";
-import { createDissolve, createFeelingCloud, createGrade, createSprite, drawText, feelingLooks, pathColors } from "./witnessField";
+import { cameraProgressAt, chapterAt, feelingNoticedAt, lightTargetAt, localProgress, phaseAt, storyThoughts, watcherPartsAt, type SceneState } from "./witnessExperience";
+import { createDissolve, createFeelingCloud, createGrade, createSprite, drawText, feelingLooks } from "./witnessField";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+export type Gaze = { x: number; y: number; movedAt: number; turn: number };
 type Props = {
   progress: RefObject<number>;
-  orbit: RefObject<{ x: number; y: number; manual: boolean }>;
+  gaze: RefObject<Gaze>;
   reduced: RefObject<boolean>;
-  attention: RefObject<Attention>;
-  anchors: RefObject<(HTMLButtonElement | null)[]>;
   motionPaused: RefObject<boolean>;
   state: RefObject<SceneState>;
   onReady: () => void;
@@ -17,7 +16,7 @@ type Props = {
 };
 const smooth = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
 
-export default function WitnessScene({ progress, orbit, reduced, attention, anchors, motionPaused, state, onReady, onError }: Props) {
+export default function WitnessScene({ progress, gaze, reduced, motionPaused, state, onReady, onError }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onReady, onError });
   callbacks.current = { onReady, onError };
@@ -158,17 +157,14 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
     const phoneDisplay = new THREE.Mesh(ownGeometry(new THREE.PlaneGeometry(.31, .57)), ownMaterial(new THREE.MeshBasicMaterial({ map: phoneTexture })));
     phoneDisplay.rotation.x = -Math.PI / 2; phoneDisplay.position.set(-.05, .793, 1.36); reality.add(phoneDisplay);
     const phoneGlow = new THREE.PointLight("#b8ddd3", .08, 1.7); phoneGlow.position.set(-.05, 1, 1.36); reality.add(phoneGlow);
-    const thoughtCanvas = document.createElement("canvas"); thoughtCanvas.width = 1024; thoughtCanvas.height = 160;
-    const thoughtContext = thoughtCanvas.getContext("2d")!;
-    thoughtContext.fillStyle = "#fff1dc"; thoughtContext.font = "italic 48px Georgia";
-    thoughtContext.textAlign = "center"; thoughtContext.shadowColor = "#28342a"; thoughtContext.shadowBlur = 16;
-    thoughtContext.fillText("They must be upset with me.", 512, 88);
-    const thoughtTexture = new THREE.CanvasTexture(thoughtCanvas); thoughtTexture.colorSpace = THREE.SRGBColorSpace; textures.push(thoughtTexture);
-    const thoughtMaterial = ownMaterial(new THREE.SpriteMaterial({ map: thoughtTexture, transparent: true, depthWrite: false, opacity: 0 }));
-    const thoughtInRoom = new THREE.Sprite(thoughtMaterial); thoughtInRoom.position.set(.1, 2.15, 1.9); thoughtInRoom.scale.set(3.7, .58, 1); reality.add(thoughtInRoom);
-    const passingThoughts = ["They might be upset.", "Me, watching."].map((text, index) => {
-      const sprite = createSprite(own, 1024, 160, drawText(text, "#fff3dd", "#2c3a33"), 2.9);
-      sprite.position.set(index ? 2.2 : -.6, index ? 2.2 : 3.25, -2.4); reality.add(sprite); return sprite;
+    const thoughts = storyThoughts.map(thought => {
+      const sprite = createSprite(own, 1024, 160, drawText(thought.text, "#fff3dd", "#16201c"), 1);
+      sprite.material.depthTest = false; sprite.renderOrder = 10; reality.add(sprite);
+      return { ...thought, sprite, pushX: 0, pushY: 0, arrived: 0 };
+    });
+    const passingThoughts = ["They might be upset.", "Me, watching.", "What’s for dinner?"].map(text => {
+      const sprite = createSprite(own, 1024, 160, drawText(text, "#fff6e4", "#33443c"), 3.1);
+      sprite.position.z = -2.6; reality.add(sprite); return sprite;
     });
     const steamMaterial = ownMaterial(new THREE.MeshBasicMaterial({ color: "#f3e8cd", transparent: true, opacity: .16, depthWrite: false }));
     const steam = new THREE.Group(); reality.add(steam);
@@ -280,19 +276,10 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
     for (const x of [-.45, .45]) for (const y of [-.3, .3]) {
       const screw = new THREE.Mesh(sphere, metal); screw.scale.set(.012, .012, .004); screw.position.set(x, y, -.409); tv.add(screw);
     }
-    const rearViewMaterial = ownMaterial(new THREE.MeshBasicMaterial({
-      map: target.texture, toneMapped: false, transparent: true, depthWrite: false,
-    }));
-    grade.apply(rearViewMaterial);
-    const rearView = new THREE.Mesh(ownGeometry(new THREE.PlaneGeometry(.86, .575)), rearViewMaterial);
-    rearView.position.set(-.047, .02, -.52);
-    rearView.rotation.y = Math.PI;
-    tv.add(rearView);
-
     const cablePath = new THREE.CatmullRomCurve3([new THREE.Vector3(.24, 1.85, -.43), new THREE.Vector3(.35, 1.37, -.6), new THREE.Vector3(.18, .45, -.62), new THREE.Vector3(.6, .035, -.8), new THREE.Vector3(1.1, .027, -.9)]);
     const cable = new THREE.Mesh(ownGeometry(new THREE.TubeGeometry(cablePath, 48, .012, 8, false)), bezel); cable.castShadow = true; person.add(cable);
 
-    const dissolve = createDissolve(own, person, new Set<THREE.Object3D>([screen, glassPane, rearView]));
+    const dissolve = createDissolve(own, person, new Set<THREE.Object3D>([screen, glassPane]));
     dissolve.materials.forEach(material => { material.alphaHash = true; });
     scene.add(dissolve.points);
     const cloud = createFeelingCloud(own); scene.add(cloud.points);
@@ -316,7 +303,7 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       context.font = "italic 400 46px 'Playfair Display', Georgia"; context.textAlign = "center"; context.fillStyle = ink; context.fillText("from here", 210, 396);
     }, .9);
     const watcherParts = [
-      { id: "sentence" as const, object: sentence, home: [-.35, 3.08, .3], opacity: (value: number) => { sentence.material.opacity = value; } },
+      { id: "sentence" as const, object: sentence, home: [-.3, 2.92, .3], opacity: (value: number) => { sentence.material.opacity = value; } },
       { id: "picture" as const, object: picture, home: [1.28, 2.66, .2], opacity: (value: number) => { picture.material.opacity = value; pictureFace.material.opacity = value; } },
       { id: "tension" as const, object: tension, home: [-1.2, 2.2, .3], opacity: (value: number) => { tension.material.opacity = value; } },
       { id: "place" as const, object: place, home: [1.28, 1.6, .2], opacity: (value: number) => { place.material.opacity = value; } },
@@ -331,9 +318,10 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
     const backdropStart = new THREE.Color("#bdb5a6"), galleryWhite = new THREE.Color("#f7f6f2"), floorStart = groundMat.color.clone();
     const detailLocations = [new THREE.Vector3(-.05, .8, 1.36), new THREE.Vector3(-.35, 3.1, -3.5), new THREE.Vector3(.55, 1.08, .95)];
     const projected = new THREE.Vector3();
+    const spots = detailLocations.map(() => new THREE.Vector2(.5, .5)), light = new THREE.Vector2(.5, .4), pointer = new THREE.Vector2(), raycaster = new THREE.Raycaster();
     let focusMessage = 0, focusWindow = 0, focusCup = 0;
     let width = 1, height = 1;
-    let mood = 0, pulseLevel = 0, returnToRoom = 0, beside = 0, approach = 0, opened = 0, whiteness = 0, fill = 0, cloudOut = 0, cloudAlpha = 0, selfView = 0, presence = 1, homecoming = 0;
+    let mood = 0, pulseLevel = 0, returnToRoom = 0, beside = 0, approach = 0, opened = 0, whiteness = 0, fill = 0, cloudOut = 0, cloudAlpha = 0, selfView = 0, presence = 1, homecoming = 0, lit = 0, thoughtAlpha = 0, gazeX = 0, gazeY = 0;
     let replied = false, frames = 0;
     const feelingColor = new THREE.Color(), headCenter = new THREE.Vector3(0, 2.13, .2), partHome = new THREE.Vector3();
     const resize = () => {
@@ -342,8 +330,7 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       cloud.uniforms.uHeight.value = dissolve.uniforms.uHeight.value = renderer.domElement.height;
     };
     const observer = new ResizeObserver(resize); observer.observe(container); resize();
-    let frame = 0, elapsed = 0, previous = performance.now(), rendered = false, shown = 0, orbitX = 0, orbitY = 0;
-    let viewAngle = Math.PI;
+    let frame = 0, elapsed = 0, previous = performance.now(), rendered = false, shown = 0, turnX = 0, viewAngle = 0;
     let inView = true;
     const visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }); visibility.observe(container);
     const look = new THREE.Vector3();
@@ -357,16 +344,19 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       if (moving) elapsed += dt;
       const follow = (current: number, goal: number, speed: number) => reduced.current ? goal : THREE.MathUtils.damp(current, goal, speed, dt);
       const cameraProgress = cameraProgressAt(progress.current);
-      const betweenStoryAndFeeling = progress.current > .14 && progress.current < .24;
-      shown = reduced.current ? cameraProgress : THREE.MathUtils.damp(shown, cameraProgress, betweenStoryAndFeeling ? 1.35 : 4.2, dt);
+      shown = reduced.current ? cameraProgress : THREE.MathUtils.damp(shown, cameraProgress, 3.6, dt);
       const passage = phaseAt(progress.current), local = localProgress(progress.current), live = state.current;
       const late = passage === "observer" || passage === "inquiry" || passage === "unframe" || passage === "rest";
       let reveal = smooth(.16, .37, shown);
-      let turn = smooth(.45, .55, shown);
-      if (reduced.current) { reveal = shown < .16 ? 0 : 1; turn = shown < .45 ? 0 : 1; }
+      let turn = smooth(.39, .56, shown);
+      if (reduced.current) { reveal = shown < .16 ? 0 : 1; turn = passage === "orbit" ? .5 : 0; }
       const allowOrbit = smooth(.38, .405, shown) * (1 - smooth(.55, .6, shown));
       returnToRoom = follow(returnToRoom, passage === "attention" ? smooth(.56, .61, shown) : 0, late ? 2.6 : 9);
       beside = follow(beside, passage === "observer" || passage === "inquiry" ? 1 : passage === "unframe" ? 1 - smooth(.25, .6, local) : 0, 2.8);
+      const chapterIndex = chapterAt(progress.current), mobile = width / height < .85;
+      const gazing = now - gaze.current.movedAt < 3500;
+      gazeX = follow(gazeX, gaze.current.x, 4); gazeY = follow(gazeY, gaze.current.y, 4);
+      const messageLight = passage === "attention" ? Math.exp(-((Math.hypot((light.x - spots[0].x) * 1.5, light.y - spots[0].y) / .1) ** 2)) : 0;
       approach = follow(approach, passage === "rest" ? 1 : passage === "unframe" && !reduced.current ? smooth(.4, .86, local) : 0, 5);
       opened = follow(opened, passage === "rest" ? 1 : passage === "unframe" ? smooth(0, .6, local) : 0, 5);
       homecoming = follow(homecoming, passage === "rest" ? 1 : 0, 1.6);
@@ -375,14 +365,12 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       moteMaterial.opacity = .5 * (1 - approach);
       const storyTold = passage === "story" ? smooth(.1, .72, local) : 0;
       const moodGoal = {
-        inside: attention.current === "message" ? .4 : 0,
-        story: live.lifted ? 0 : .15 + storyTold * .85,
-        sensation: 1, pullback: .92, orbit: .85,
-        attention: attention.current === "message" ? .95 : attention.current === "window" ? .08 : attention.current === "cup" ? .28 : .55,
+        inside: smooth(.5, 1, local) * .2, story: .2 + storyTold * .8,
+        sensation: 1, pullback: .9, orbit: .8, attention: .3 + messageLight * .5,
         observer: .4, inquiry: .25, unframe: .2 * (1 - local), rest: 0,
       }[passage];
-      mood = follow(mood, moodGoal, live.lifted ? 3.4 : 1.9);
-      pulseLevel = follow(pulseLevel, passage === "sensation" ? 1 : passage === "pullback" ? .5 : 0, 2);
+      mood = follow(mood, moodGoal, 2.4);
+      pulseLevel = follow(pulseLevel, passage === "sensation" ? 1 : passage === "pullback" ? .45 : 0, 2);
       const beat = elapsed * 1.15 % 1;
       grade.uniforms.uPulse.value = moving ? pulseLevel * (Math.exp(-(((beat - .12) / .07) ** 2)) + .6 * Math.exp(-(((beat - .36) / .09) ** 2))) : pulseLevel * .35;
       grade.uniforms.uTime.value = elapsed;
@@ -390,9 +378,10 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       grade.uniforms.uGlow.value = homecoming;
       grade.uniforms.uFeather.value = approach > .97 ? 0 : opened * .2;
 
+      const noticed = feelingNoticedAt(progress.current);
       const tone = feelingLooks[live.feeling];
-      fill = follow(fill, passage === "observer" && !live.noticed ? 1 : 0, 2.4);
-      cloudOut = follow(cloudOut, live.noticed || passage !== "observer" ? 1 : 0, reduced.current ? 1 : 1.7);
+      fill = follow(fill, passage === "observer" && !noticed ? 1 : 0, 2.4);
+      cloudOut = follow(cloudOut, noticed ? 1 : 0, reduced.current ? 1 : 1.7);
       cloudAlpha = follow(cloudAlpha, passage === "observer" ? 1 : 0, 2.6);
       feelingColor.set(tone.color);
       cloud.uniforms.uColor.value.lerp(feelingColor, reduced.current ? 1 : 1 - Math.exp(-3 * dt));
@@ -401,6 +390,7 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       cloud.uniforms.uRise.value = tone.rise;
       cloud.uniforms.uTime.value = elapsed;
       if (moving) cloud.uniforms.uPhase.value += dt * tone.speed;
+      cloud.uniforms.uHome.value.set(mobile ? -.62 : -1.2, mobile ? 3.05 : 2.1, mobile ? .4 : .7);
       cloud.uniforms.uOut.value = cloudOut;
       cloud.uniforms.uAlpha.value = cloudAlpha;
       cloud.points.visible = cloudAlpha > .01;
@@ -408,7 +398,7 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
 
       selfView = follow(selfView, passage === "inquiry" ? 1 : 0, 2.2);
       grade.uniforms.uSelf.value = selfView;
-      const found = passage === "inquiry" || passage === "unframe" ? live.parts.length : 0;
+      const found = watcherPartsAt(progress.current);
       presence = follow(presence, (1 - found * .13) * (1 - smooth(.08, .72, opened)), 4);
       dissolve.materials.forEach(material => { material.opacity = presence; material.visible = presence > .01; });
       contactMaterial.opacity = presence; key.shadow.intensity = presence; glass.opacity = .045 * presence;
@@ -416,86 +406,111 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       dissolve.uniforms.uOpen.value = opened;
       dissolve.uniforms.uAlpha.value = Math.min(1, (1 - presence) * 1.8) * (1 - smooth(.35, .95, approach));
       dissolve.points.visible = dissolve.uniforms.uAlpha.value > .01;
-      dissolve.uniforms.uPath.value.set(pathColors[live.path]);
 
-      if (live.replied !== replied) { replied = live.replied; drawPhone(replied); phoneTexture.needsUpdate = true; }
+      const replies = live.taken === "message";
+      if (replies !== replied) { replied = replies; drawPhone(replied); phoneTexture.needsUpdate = true; }
       passingThoughts.forEach((sprite, index) => {
-        const cycle = moving ? (elapsed * .035 + index * .5) % 1 : .5;
-        sprite.position.x = (index ? 3.6 : -1.6) + (index ? -1 : 1) * cycle * 3.4;
-        sprite.material.opacity = homecoming * Math.sin(cycle * Math.PI) * .9;
+        const cycle = moving ? (elapsed * .045 + index / 3) % 1 : .3 + index * .2;
+        const reach = mobile ? .32 : 1;
+        sprite.position.y = [3.55, 2.85, 4.2][index] - (mobile ? .55 : 0);
+        sprite.position.x = -.7 + (-3.1 + cycle * 6.2) * reach * (index % 2 ? -1 : 1);
+        sprite.scale.set(3.1 * (mobile ? .62 : 1), 3.1 * 160 / 1024 * (mobile ? .62 : 1), 1);
+        sprite.material.opacity = homecoming * Math.sin(cycle * Math.PI);
       });
-      const openingFocus = attention.current === "message" || (passage === "story" && !live.lifted) || passage === "sensation" ? 1 : 0;
-      focusMessage = THREE.MathUtils.damp(focusMessage, openingFocus, 1.8, dt);
-      focusWindow = THREE.MathUtils.damp(focusWindow, attention.current === "window" ? 1 : 0, 2.3, dt);
-      focusCup = THREE.MathUtils.damp(focusCup, attention.current === "cup" ? 1 : 0, 2.3, dt);
-      orbitX = reduced.current ? orbit.current.x : THREE.MathUtils.damp(orbitX, orbit.current.x, 3.7, dt);
-      orbitY = reduced.current ? 0 : THREE.MathUtils.damp(orbitY, orbit.current.y, 3, dt);
-      const targetAngle = Math.PI + Math.PI * (orbit.current.manual ? THREE.MathUtils.lerp(turn, orbitX, allowOrbit) : turn) + beside * .36;
+      const taken = passage === "rest" ? live.taken : null;
+      const lightTarget = passage === "attention" && !gazing ? lightTargetAt(progress.current) : -1;
+      focusMessage = follow(focusMessage, taken === "message" || passage === "story" || passage === "sensation" || passage === "pullback" || (passage === "inside" && local > .45) ? 1 : 0, 1.8);
+      focusWindow = follow(focusWindow, taken === "window" || lightTarget === 1 ? 1 : 0, 2.3);
+      focusCup = follow(focusCup, taken === "cup" || lightTarget === 2 ? 1 : 0, 2.3);
+      turnX = follow(turnX, gaze.current.turn, 3.7);
+      const targetAngle = -1.05 * Math.sin(turn * Math.PI) + turnX * 1.5 * allowOrbit + beside * .2;
       viewAngle = reduced.current ? targetAngle : THREE.MathUtils.damp(viewAngle, targetAngle, 6, dt);
       const angle = viewAngle;
-      rearViewMaterial.opacity = 1 - smooth(.18, .235, shown);
-      rearView.visible = rearViewMaterial.opacity > .001;
-      const mobile = width / height < .85;
       const halfFov = Math.tan(THREE.MathUtils.degToRad(19));
       const nearDistance = .49 + Math.min(.575 / (2 * halfFov), .86 / (2 * halfFov * camera.aspect)) * .88;
       const distanceReveal = reveal * (1 - returnToRoom) * (1 - approach);
-      const radius = THREE.MathUtils.lerp(nearDistance, (mobile ? 8.3 : 6.3) + beside * (mobile ? 5.2 : .85), distanceReveal);
-      const aimY = THREE.MathUtils.lerp(2.15, 1.33 + beside * .16, distanceReveal * (1 - smooth(0, .4, approach)));
-      camera.position.set(Math.sin(angle) * radius - .047 * (1 - distanceReveal), THREE.MathUtils.lerp(2.15, 2.6, distanceReveal) + orbitY * .65 * allowOrbit, Math.cos(angle) * radius);
+      const radius = THREE.MathUtils.lerp(nearDistance, (mobile ? 9.4 : 7.4) + beside * (mobile ? 2.4 : .7), distanceReveal);
+      const aimY = THREE.MathUtils.lerp(2.15, (mobile ? .9 : .88) + beside * .1, distanceReveal * (1 - smooth(0, .4, approach)));
+      camera.position.set(Math.sin(angle) * radius - .047 * (1 - distanceReveal), THREE.MathUtils.lerp(2.15, 2.6, distanceReveal) - gazeY * .45 * allowOrbit, Math.cos(angle) * radius);
       look.set(-.047 * (1 - distanceReveal), aimY, 0); camera.lookAt(look);
-      const shift = beside * distanceReveal;
-      camera.setViewOffset(width, height, mobile ? 0 : -width * .215 * shift, mobile ? height * .24 * shift : 0, width, height);
+      camera.setViewOffset(width, height, 0, height * .07 * distanceReveal, width, height);
       const gallery = whiteness;
       watcherParts.forEach((part, index) => {
-        const wanted = live.parts.includes(part.id) && (passage === "inquiry" || passage === "unframe");
+        const wanted = index < found;
         part.amount = follow(part.amount, wanted ? 1 : 0, 2.6);
-        const compact = mobile ? .94 : 1;
+        const compact = mobile ? .74 : 1, latest = index === found - 1 && passage === "inquiry" ? 1.18 : 1;
         partHome.set(part.home[0] * compact, mobile ? 2.13 + (part.home[1] - 2.13) * .95 : part.home[1], part.home[2]);
         partHome.y += Math.sin(elapsed * .6 + index * 1.7) * .035;
         const spread = 1 + opened * .7;
         partHome.x *= spread; partHome.y = 2.13 + (partHome.y - 2.13) * spread;
         part.object.position.lerpVectors(headCenter, partHome, part.amount);
-        part.object.scale.copy(part.base).multiplyScalar((.3 + part.amount * .7) * (mobile ? .92 : 1));
+        part.object.scale.copy(part.base).multiplyScalar((.3 + part.amount * .7) * (mobile ? .8 : 1) * latest);
         part.object.visible = part.amount > .01;
-        part.opacity(part.amount * (1 - smooth(.35, .9, opened)));
+        part.opacity(part.amount * (latest > 1 ? 1 : .62) * (1 - smooth(.35, .9, opened)));
       });
       picture.quaternion.copy(camera.quaternion);
       (scene.background as THREE.Color).copy(backdropStart).lerp(galleryWhite, gallery);
       (scene.fog as THREE.Fog).color.copy(scene.background as THREE.Color);
       groundMat.color.copy(floorStart).lerp(galleryWhite, gallery);
-      realityCamera.fov = 52 - focusMessage * 6 - focusCup * 3;
+      realityCamera.fov = 52 - focusMessage * 6 - focusCup * 3 - grade.uniforms.uPulse.value * 1.6;
+      const inRoom = reduced.current ? 0 : 1 - distanceReveal;
+      realityCamera.position.set((moving ? Math.sin(elapsed * .12) * .025 : 0) + gazeX * .16 * inRoom, 1.6 + gazeY * .07 * inRoom, 5.8);
       realityCamera.lookAt(.2 - focusWindow * .5, 1.6 - focusMessage * .23 - focusCup * .12 + focusWindow * .13, -1.5 + focusMessage * .9);
       realityCamera.updateProjectionMatrix();
       phoneGlow.intensity = .08 + focusMessage * .65;
-      thoughtMaterial.opacity = late ? 0 : focusMessage * smooth(.15, .18, shown) * (1 - smooth(.55, .61, shown));
       sun.intensity = 4.3 - focusMessage * .65 + focusWindow * .35 + homecoming * 1.2;
       lampLight.intensity = (8 + focusCup * 4) * (1 - mood * .55);
       realityCamera.updateMatrixWorld(); scene.updateMatrixWorld(); camera.updateMatrixWorld();
-      if (passage === "inside" || passage === "attention" || passage === "rest") {
-        const imagePlane = passage === "inside" ? rearView : screen;
-        detailLocations.forEach((location, index) => {
-          const element = anchors.current[index];
-          if (!element) return;
-          projected.copy(location).project(realityCamera);
-          projected.set(projected.x * .43, projected.y * .2875, .04);
-          imagePlane.localToWorld(projected); projected.project(camera);
-          const x = THREE.MathUtils.clamp((projected.x * .5 + .5) * width, 65, width - 65);
-          const y = THREE.MathUtils.clamp((-projected.y * .5 + .5) * height, height * .28, height * .76);
-          element.style.left = `${x}px`; element.style.top = `${y}px`;
-        });
+      const seenHeight = .88 * Math.min(1, .86 / camera.aspect / .575), seenWidth = seenHeight * .575 * camera.aspect / .86;
+      const depth = 2.4, halfHeight = depth * Math.tan(THREE.MathUtils.degToRad(realityCamera.fov / 2));
+      const storyGoal = chapterIndex < 1 ? 0 : chapterIndex === 1 ? local : 1;
+      thoughtAlpha = follow(thoughtAlpha, chapterIndex < 5 ? 1 : passage === "attention" ? messageLight : 0, 3);
+      const throb = 1 + grade.uniforms.uPulse.value * .05;
+      thoughts.forEach((thought, index) => {
+        thought.arrived = follow(thought.arrived, smooth(index * .115, index * .115 + .27, storyGoal), 5);
+        const x = thought.x * (mobile ? .1 : 1), y = mobile ? .78 - index * .2 : thought.y;
+        const offsetX = x - gazeX, offsetY = y - gazeY, distance = Math.hypot(offsetX, offsetY) + .001;
+        const push = gazing && !reduced.current && (passage === "story" || passage === "sensation") ? Math.exp(-((distance / .34) ** 2)) * .22 : 0;
+        thought.pushX = follow(thought.pushX, offsetX / distance * push, 2.4);
+        thought.pushY = follow(thought.pushY, offsetY / distance * push, 2.4);
+        const size = (mobile ? Math.min(1.08, .56 + thought.width * .68) : thought.width) * (.5 + thought.arrived * .5) * throb * halfHeight * 3 * seenWidth;
+        thought.sprite.position.set(
+          (x + thought.pushX + Math.sin(elapsed * .4 + index * 2) * .012) * halfHeight * 1.5 * seenWidth,
+          (y + thought.pushY + Math.cos(elapsed * .33 + index) * .014) * halfHeight * seenHeight, -depth,
+        );
+        realityCamera.localToWorld(thought.sprite.position);
+        thought.sprite.scale.set(size, size * 160 / 1024, 1);
+        thought.sprite.material.opacity = thought.arrived * thoughtAlpha;
+        thought.sprite.visible = thought.sprite.material.opacity > .01;
+      });
+      detailLocations.forEach((location, index) => {
+        projected.copy(location).project(realityCamera); spots[index].set(projected.x * .5 + .5, projected.y * .5 + .5);
+      });
+      lit = follow(lit, passage === "attention" ? smooth(.04, .2, local) : 0, 3.2);
+      if (passage === "attention") {
+        const goal = spots[lightTargetAt(progress.current)];
+        let goalX = goal.x, goalY = goal.y;
+        if (gazing) {
+          raycaster.setFromCamera(pointer.set(gaze.current.x, gaze.current.y), camera);
+          const uv = raycaster.intersectObject(screen)[0]?.uv;
+          if (uv) { goalX = uv.x; goalY = uv.y; }
+        }
+        light.set(follow(light.x, goalX, gazing ? 7 : 2.4), follow(light.y, goalY, gazing ? 7 : 2.4));
       }
+      grade.uniforms.uReach.value = follow(grade.uniforms.uReach.value, gazing ? .26 : lightTarget === 1 ? .4 : .2, 2.4);
+      grade.uniforms.uFocus.value = lit;
+      grade.uniforms.uSpot.value.copy(light);
       renderer.domElement.dataset.cameraAngle = angle.toFixed(3);
       renderer.domElement.dataset.cameraRadius = radius.toFixed(3);
       renderer.domElement.dataset.progress = shown.toFixed(3);
       renderer.domElement.dataset.orbit = allowOrbit > .9 ? "enabled" : "disabled";
       renderer.domElement.dataset.phase = passage;
-      renderer.domElement.dataset.attention = attention.current ?? "whole";
+      renderer.domElement.dataset.attention = live.taken ?? "whole";
       renderer.domElement.dataset.attentionWeight = focusMessage.toFixed(3);
       renderer.domElement.dataset.gallery = gallery.toFixed(3);
       renderer.domElement.dataset.motionTime = elapsed.toFixed(2);
       if (moving) {
         curtains.forEach((curtain, i) => { curtain.rotation.y = Math.sin(elapsed * .45 + i) * .018; });
-        realityCamera.position.x = Math.sin(elapsed * .12) * .025;
         steam.children.forEach((wisp, i) => { wisp.position.y = 1.03 + ((elapsed * .09 + i * .07) % .4); wisp.position.x = .55 + Math.sin(elapsed * 1.2 + i) * .012; });
         fieldMotes.rotation.y = elapsed * .017;
         fieldMotes.position.y = Math.sin(elapsed * .2) * .06;
@@ -522,7 +537,7 @@ export default function WitnessScene({ progress, orbit, reduced, attention, anch
       sun.shadow.dispose(); key.shadow.dispose();
       renderer.dispose(); renderer.domElement.remove();
     };
-  }, [progress, orbit, reduced, attention, anchors, motionPaused, state]);
+  }, [progress, gaze, reduced, motionPaused, state]);
 
   return <div ref={host} style={{ width: "100%", height: "100%" }} />;
 }

@@ -46,43 +46,45 @@ The ending returns to participation. Thoughts, feelings, and the sense of self c
 
 ## Current visual journey
 
-| Chapter | Phase | Visual or interaction | What it introduces |
-| --- | --- | --- | --- |
-| 1. The movie | `inside` | A living 3D room with phone, window, and cup hotspots | An ordinary moment can feel like everything |
-| 2. The story | `story` | Scroll adds an interpretation and an identity statement while light and color drain from the room; “Set the story aside” restores the light and leaves only the message | The difference between what happened and what was added |
-| 3. The soundtrack | `sensation` | A filled body with a hot, beating chest; the room pulses with it | Thought and sensation color the moment together |
-| 4. A little distance | `pullback` | Continuous camera retreat out of the dim room and through the TV head | The experience remains while the frame widens |
-| 5. The viewer | `orbit` | A seated TV-headed figure in neutral light; the mood stays on its screen | The useful first step of observing |
-| 6. Attention edits | `attention` | Return toward the live room; message, window, and cup each change its light | Attention changes foreground and atmosphere |
-| 7. Make the shift | `observer` | A feeling fills the screen and surrounds the head; “I am aware of…” moves the same feeling beside the figure | Noticing without removing the feeling |
-| 8. Notice the watcher | `inquiry` | The screen shows the viewer; a sentence, a picture, tightness, and a sense of place can be lifted out, and the figure thins with each | The felt observer can also be noticed |
-| 9. An open frame | `unframe` | The figure disperses, the frame loses its edge, and the room grows to fill the view | No additional watcher needs to be illustrated |
-| 10. Life continues | `rest` | The opening room, now with nobody behind the glass; thoughts drift through it; write back, look outside, or hold the cup | Experience and participation continue |
+Scroll alone completes every chapter. One short subtitle line appears at a time. Do not add cards, paragraphs, required buttons, or quizzes back.
 
-The section after the scroll journey illustrates the three shifts and provides an interactive check-in. It reinforces noticing rather than trying to blank the mind or maintain a perfectly calm watcher.
+| Chapter | Phase | What scroll does | What it introduces |
+| --- | --- | --- | --- |
+| 1. The movie | `inside` | A sunlit room, a sent message, no reply | An ordinary moment can feel like everything |
+| 2. The story | `story` | Thoughts gather in the visitor's own view until they cover the room, and color drains | The mind fills a gap |
+| 3. The soundtrack | `sensation` | The thoughts throb and heat rises low in the view | A believed thought is felt |
+| 4. A little distance | `pullback` | The same room and the same thoughts shrink onto a TV screen, seen from the front | All of it was a picture |
+| 5. The viewer | `orbit` | The camera turns around the seated figure | “I can watch this” |
+| 6. Attention | `attention` | A light moves from the message to the window to the tea; thoughts fade when it leaves the message | Attention sets what is prominent; the facts stay |
+| 7. The shift | `observer` | A feeling fills the screen, then moves beside the figure | Noticing without removing |
+| 8. The watcher | `inquiry` | The screen shows the viewer; a sentence, a picture, a tightness, and a place lift out one by one and the figure thins | The felt observer can be noticed |
+| 9. An open frame | `unframe` | The figure disperses, the frame loses its edge, and the room grows | No additional watcher is needed |
+| 10. Life continues | `rest` | The opening room returns with nobody behind it; thoughts drift through | Experience and participation continue |
+
+Optional extras never block progress: Play scrolls the page as a film of about two minutes and stops on wheel, touch, or scroll keys. The pointer moves thoughts aside, turns the figure, and carries the light. Chapter 7 offers four feelings. Chapter 10 offers write back, look outside, and drink the tea.
 
 ### One continuous world
 
-Every idea is an event in the same 3D world. Do not return chapters 7–10 to abstract backgrounds with text. On desktop the figure sits right of the copy through a camera view offset; on narrow screens it sits above the copy.
+Every idea is an event in the same 3D world. Do not return chapters 7–10 to abstract backgrounds with text.
 
 The room's mood is a color grade on the picture, not weather. The external facts never change: the phone still shows the unanswered message. The studio around the figure stays neutral so the mood reads as part of the movie.
 
 In chapter 8 the screen shows the figure from behind, with its own screen hidden. This is one level only and must not become an endless chain. “Nothing clear” is a full answer.
 
-The last detail chosen in chapter 6 (message, window, cup) tints the particles in chapter 9 (terracotta, sage, gold) and selects the closing line in chapter 10. Chapter 10 repeats the composition of chapter 1 on purpose. Writing back does not produce a reply.
+The figure stays centered above the subtitle. Chapter 10 repeats the composition of chapter 1 on purpose. Writing back does not produce a reply.
 
 Current examples use a single continuous afternoon. Further situations or visual variations are welcome if each clarifies the concept and preserves the full progression. Ten chapters is the current structure, not a permanent limit.
 
 ## Implementation map
 
-- `src/pages/Witness.tsx`: chapter content, scroll state, navigation, attention controls, feeling practice, watcher exploration, and final reflection.
-- `src/pages/witnessExperience.ts`: chapter boundaries, local progress, and the mapping from expanded story progress to the existing continuous camera path.
+- `src/pages/Witness.tsx`: scroll state, subtitles, Play, optional choices, chapter dots, and the closing summary.
+- `src/pages/witnessExperience.ts`: chapter boundaries, camera mapping, subtitle text and timing, thoughts, and the scroll timing of the light, the feeling, and the watcher parts.
 - `src/pages/witnessField.ts`: the picture grade (mood, pulse, feeling, self-view, soft edge), feeling cloud, figure dissolve, and text sprites.
-- `src/pages/WitnessScene.tsx`: two Three.js scenes. The living room renders into a texture on the figure's CRT head. Includes room animation, attention effects, projected hotspots, camera reveal/orbit, and the final room return.
-- `src/pages/witness.css`: layout, mobile adaptations, story cards, body illustration, exercises, and motion preferences.
+- `src/pages/WitnessScene.tsx`: two Three.js scenes. The living room renders into a texture on the figure's CRT head. Includes room animation, attention effects, thoughts in view, the light, camera reveal/orbit, and the final room return.
+- `src/pages/witness.css`: subtitles, controls, mobile adaptations, and motion preferences.
 - `tests/witness.test.mjs`: chapter traversal and continuity/bounds of the camera mapping.
 
-The journey currently uses 1800svh on desktop and 1900svh on mobile. Scroll works in both directions; chapter navigation and previous/next controls provide alternatives. Preserve keyboard access, pause behavior, and reduced-motion support. A paused experience must still show newly entered chapter text. If WebGL fails, keep the explanatory chapters and exercises usable.
+The journey uses 1700svh. Scroll works in both directions; chapter dots provide an alternative on wide screens. Preserve keyboard access, pause behavior, and reduced-motion support. A paused experience must still show newly entered chapter text. If WebGL fails, keep the explanatory chapters and exercises usable.
 
 ## Validation
 
@@ -93,7 +95,7 @@ npm run build
 node --test tests/witness.test.mjs
 ```
 
-Visually check desktop and short mobile viewports, particularly the story stack, practice card, inquiry panel, footer clearance, and opening/ending transitions. Check setting the story aside, attention history, all four feelings in both states, each watcher part and “Nothing clear,” path persistence through the ending, writing back, backward navigation, and pause behavior. The 2026-12-28 version was inspected at 1440×900, 1280×800, 390×844, and 375×667, with chapter navigation in both directions and reduced motion in chapter 7. These checks are not a substitute for testing future changes.
+Visually check desktop and short mobile viewports: subtitles must clear the figure's feet, the phone, and the thoughts. Check Play and how it stops, pause, the light by scroll and by pointer, all four feelings, the three closing actions, reduced motion, and the page without WebGL. The 2026-12-28 version was inspected at 1280×800, 390×844, and 375×667, including Play, pause, reduced motion, and a lost WebGL context. These checks are not a substitute for testing future changes.
 
 ## Background supplied by the user
 
