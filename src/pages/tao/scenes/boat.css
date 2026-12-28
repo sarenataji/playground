@@ -1,0 +1,59 @@
+.boat-stage {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  mask-image: linear-gradient(transparent, black 15%, black 87%, transparent), linear-gradient(to right, transparent 2%, #0000000d 14%, #0002 26%, #0006 37%, #000c 47%, black 57%);
+  mask-composite: intersect;
+}
+.boat-choices {
+  position: absolute;
+  top: max(78px, 14svh);
+  left: 68%;
+  transform: translateX(-50%);
+  width: min(52%, 660px);
+  text-align: center;
+  font: 400 clamp(14px, 1.15vw, 18px)/1.3 var(--ui);
+  transition: opacity .3s;
+  touch-action: pan-y;
+}
+.boat-choices[inert] { opacity: 0; pointer-events: none; }
+.boat-choices div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.boat-choices button {
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: none;
+  background: #ffebcb;
+  color: #342f40;
+  clip-path: polygon(1% 1%,100% 3%,98% 97%,0 100%);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.boat-choices button:is(:hover,:focus-visible) { background: #fff9ee; }
+.boat-choices button[aria-pressed=true] { background: #343c5c; color: #fff4de; }
+.boat-choices button:focus-visible { box-shadow: inset 0 0 0 3px #994224; }
+.boat-choices dl {
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px auto 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  text-align: left;
+  gap: 7px 16px;
+  padding: 16px 22px;
+  background: #fce8cd;
+  box-shadow: 0 8px 20px #50343e1c;
+  clip-path: polygon(0 1%,98% 0,100% 98%,1% 100%);
+}
+.boat-choices dt { font-weight: 600; color: #873e2e; }
+.boat-choices dd { margin: 0; }
+@media(max-width:760px) {
+  .boat-stage { mask-image: linear-gradient(transparent 6%,black 21%,black 51%,transparent 70%); }
+  .boat-choices { width: calc(100% - 48px); left: 48%; top: 78px; font-size: clamp(12px,3.55vw,15px); }
+  .boat-choices div { gap: 3px; }
+  .boat-choices button { padding: 4px 8px; }
+  .boat-choices dl { margin-top: 6px; gap: 4px 8px; padding: 9px 11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .boat-choices { transition: none; }
+}
