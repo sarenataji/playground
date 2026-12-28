@@ -1,0 +1,8 @@
+.gate-stage { width: 100%; height: 100%; touch-action: pan-y; }
+.gate-stage {
+  mask-image: linear-gradient(transparent, black 12%, black 86%, transparent), linear-gradient(to right, transparent 1%, #00000014 14%, #0003 26%, #0007 36%, #000c 45%, black 54%);
+  mask-composite: intersect;
+}
+@media (max-width: 760px) {
+  .gate-stage { mask-image: linear-gradient(transparent 3%, black 13%, black 43%, transparent 64%); }
+}
