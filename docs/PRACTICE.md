@@ -27,16 +27,21 @@ Practice is available through the main navigation and room map. Every new route 
 
 The new visuals use CSS rather than a new WebGL dependency. They remain usable without canvas. Horizontal overflow is clipped on the three new route themes so the body does not become a separate scroll container that breaks sticky positioning. Reduced motion disables transitions and ambient morphing; the Gap timer remains usable and its rings stay static. On short mobile viewports the Layers illustration becomes more compact.
 
+## Built on 2026-10-28
+
+All seven rooms are open, and the map links each one:
+
+- `/practice/inner-weather` (`InnerWeather.tsx`, habit 7): layer several conditions in one sky; "a state, not a self"; widen the view; a time slider where some weather lingers. No sunny ending required.
+- `/practice/patterns` (`Patterns.tsx`, habits 10–12): a loop draws itself, can be named, and a thought can be left unfinished. Stopping is never scored as success.
+- `/practice/soften` (`Soften.tsx`, habits 8, 9, 13): body places loosen with press-and-hold (or a tap/keyboard step), never fully; contraction/opening is information, not a verdict.
+- `/practice/direction` (`Direction.tsx`, habits 15, 18): value + feeling + small step joined by “and”; “but” stops the path halfway.
+- `/practice/be` (`Be.tsx`, habit 20): 5/10/15-minute or untimed stillness, optional soft bell, hidden time, nothing saved.
+
+Each room has its own CSS file that clips horizontal overflow for its `data-room` id, so theme ids in `rooms.ts` must stay `inner-weather`, `patterns`, `soften`, `direction`, `be`.
+
 ## Remaining roadmap
 
-1. **Inner Weather** (`/practice/inner-weather`): habit 7. States as changing atmospheric conditions; allow multiple states and do not require a sunny ending. Preserve the existing `/weather` room.
-2. **Mind Patterns** (`/practice/patterns`): habits 10, 11, 12. Branching thoughts and recurring protective loops; allow an unfinished thought without making disappearance a success condition.
-3. **Soften** (`/practice/soften`): habits 8, 9, 13. Body locations, small releases of tension, and investigation of contraction/opening without treating them as a moral or decision test.
-4. **Direction** (`/practice/direction`): habits 15, 18. “And” connects feelings with possible actions; values orient a small step while emotional weather remains.
-5. **Just Be** (`/practice/be`): habit 20. Optional 5/10/15-minute or untimed stillness with minimal visual activity and no score.
-6. **Witness companions**: habits 5, 14, 16, 17. Mental movies, self-image camera, observer identity, and noticing the watcher. Add optional entry points or companion exercises while preserving the complete existing journey.
-
-Layers covers habits 1, 2, 6, 19. The Gap covers habits 3, 4. Build each remaining room completely before marking it open; update map availability and routes together.
+- **Witness companions**: habits 5, 14, 16, 17. Mental movies, self-image camera, observer identity, and noticing the watcher. Add optional entry points or companion exercises while preserving the complete existing journey.
 
 ## Validation
 

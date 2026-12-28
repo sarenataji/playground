@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { RoomGrid } from "./RoomGrid";
+import { FamilyAtlas } from "./FamilyAtlas";
 
 type Props = {
   open: boolean;
@@ -25,7 +25,7 @@ export function MapOverlay({ open, onClose }: Props) {
           Close
         </button>
       </div>
-      <RoomGrid />
+      <FamilyAtlas />
     </div>
   );
 }

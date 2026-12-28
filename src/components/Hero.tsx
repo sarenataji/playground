@@ -71,8 +71,14 @@ export function Hero({ variant = "rooms" }: { variant?: "rooms" | "original" }) 
       field.draw(t);
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    // The field only animates while the hero is on screen.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (entry.isIntersecting) raf = requestAnimationFrame(tick);
+    });
+    io.observe(canvas);
     return () => {
+      io.disconnect();
       cancelAnimationFrame(raf);
       field.destroy();
     };

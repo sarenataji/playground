@@ -191,7 +191,9 @@ html[data-room="witness"] .site > .nav, html[data-room="witness"] .atmosphere, h
   .witness-copy-low { top: auto; bottom: 17%; max-width: 77vw; padding: 16px; background: #f7f6f2cf; border-radius: 3px; }
   .witness-copy-low h2 { font-size: 30px; }
   .witness-copy-low p { font-size: 10px; }
-  .witness-stage[data-phase="orbit"] .witness-copy { top: 12%; }
+  /* The seated figure fills the middle of a phone; a soft paper scrim keeps the copy readable over it. */
+  .witness-stage[data-phase="orbit"] .witness-copy { top: 10%; left: 5vw; max-width: 82vw; padding: 14px 16px; border-radius: 14px; background: linear-gradient(#f7f6f2f0, #f7f6f2c8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .witness-stage[data-phase="orbit"] .witness-copy h2 { margin: 10px 0 12px; }
   .witness-stage[data-phase="orbit"] .witness-copy p { max-width: 250px; }
   .witness-orbit-help { bottom: 16%; left: 7vw; right: auto; max-width: 250px; }
   .witness-orbit-help > span { display: none; }

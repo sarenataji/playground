@@ -185,7 +185,7 @@ export const rooms: Room[] = [
     id: "hold",
     name: "Hold",
     verb: "Open",
-    note: "Rooms that wait for you",
+    note: "Set down what you are carrying",
     paper: "#e7eee4",
     ink: "#1c2618",
     dust: "#6d7c68",
@@ -269,6 +269,13 @@ export function nextRoom(path: string) {
 }
 
 rooms.push({
+  path: "/playground", id: "playground", name: "Playground", verb: "Wander",
+  note: "Every room, in one long scroll.",
+  paper: "#f3eee6", ink: "#161412", dust: "#8a8175", accent: "#c45c26",
+  bloom: "#ead9a8", sky: "#efe4cc", invert: false, inkRgb: [0.09, 0.07, 0.05],
+});
+
+rooms.push({
   path: "/witness", id: "witness", name: "Witness", verb: "Notice",
   note: "The same scene. A little more space.",
   paper: "#100f10", ink: "#f3e9d8", dust: "#ad9d8a", accent: "#d9b481",
@@ -308,4 +315,33 @@ rooms.push({
   bloom: "#dda866", sky: "#8fb4cc", invert: false, inkRgb: [0.12, 0.34, 0.33],
 });
 
-export const destinations = rooms.filter((r) => r.id !== "home" && r.id !== "rooms");
+export const destinations = rooms.filter((r) => r.id !== "home" && r.id !== "rooms" && r.id !== "playground");
+
+rooms.push({
+  path: "/practice/inner-weather", id: "inner-weather", name: "Inner Weather", verb: "Allow",
+  note: "A feeling can fill the sky without becoming who you are.",
+  paper: "#eff0ec", ink: "#28323a", dust: "#68737a", accent: "#5d7894",
+  bloom: "#d5dde6", sky: "#c9d6e2", invert: false, inkRgb: [0.34, 0.44, 0.55],
+}, {
+  path: "/practice/soften", id: "soften", name: "Soften", verb: "Feel",
+  note: "Return to the body. Let the grip loosen a little.",
+  paper: "#f4efe8", ink: "#3a2f2a", dust: "#7a6c62", accent: "#a8705a",
+  bloom: "#efd8c8", sky: "#f1e4d6", invert: false, inkRgb: [0.6, 0.42, 0.34],
+}, {
+  path: "/practice/be", id: "be", name: "Just Be", verb: "Rest",
+  note: "Spend a moment without making yourself a project.",
+  paper: "#f3efe6", ink: "#2e2c28", dust: "#7b766b", accent: "#9a8763",
+  bloom: "#e9dfc6", sky: "#ece6d8", invert: false, inkRgb: [0.55, 0.5, 0.4],
+});
+
+rooms.push({
+  path: "/practice/patterns", id: "patterns", name: "Mind Patterns", verb: "Recognize",
+  note: "A familiar loop. A name. An unfinished line.",
+  paper: "#f5f1e8", ink: "#2f2b33", dust: "#6f6873", accent: "#8a6f94",
+  bloom: "#e9e3ea", sky: "#efeaec", invert: false, inkRgb: [0.4, 0.33, 0.44],
+}, {
+  path: "/practice/direction", id: "direction", name: "Direction", verb: "Step",
+  note: "A feeling, and a small step toward what matters.",
+  paper: "#f5f1e8", ink: "#3f3529", dust: "#756b5b", accent: "#a3804f",
+  bloom: "#f1e8d8", sky: "#efe9dc", invert: false, inkRgb: [0.55, 0.42, 0.26],
+});

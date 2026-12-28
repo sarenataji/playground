@@ -1,28 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { usePath } from "@/lib/path";
 import { roomByPath } from "@/lib/rooms";
+import { families, familyRooms } from "@/lib/families";
+import { toggleSound, useSoundOn } from "@/lib/sound";
+import { openBreath } from "./BreathOverlay";
 import { MapOverlay } from "./MapOverlay";
 import "./liquid-nav.css";
-
-const ROOM_LINKS = [
-  { href: "/feelings", label: "Find your feeling" },
-  { href: "/leave-a-note", label: "Leave a note" },
-  { href: "/witness", label: "Witness" },
-  { href: "/practice", label: "Practice" },
-  { href: "/rooms", label: "Rooms" },
-  { href: "/breathe", label: "Breathe" },
-  { href: "/dawn", label: "Dawn" },
-  { href: "/pond", label: "Pond" },
-  { href: "/ink", label: "Ink" },
-];
 
 export function Nav() {
   const path = usePath();
   const [expanded, setExpanded] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
   const [mapOpen, setMapOpen] = useState(false);
-  const onHome = path === "/" || path === "/playground";
+  const soundOn = useSoundOn();
 
   useEffect(() => {
     setMapOpen(false);
@@ -64,16 +56,25 @@ export function Nav() {
       const button = toggle.current;
       if (!button) return;
       let dark = roomByPath(path).invert;
+      const bounds = button.getBoundingClientRect();
+      const y = bounds.top + bounds.height / 2;
       const entrance = document.querySelector('.windows-threshold');
       const exit = document.querySelector('.windows-end');
       if (entrance && exit) {
         const start = entrance.getBoundingClientRect();
         const end = exit.getBoundingClientRect();
-        const bounds = button.getBoundingClientRect();
-        const y = bounds.top + bounds.height / 2;
         dark = y > start.top + start.height * .54 && y < end.top + end.height * .46;
       }
-      button.style.setProperty('--signature-ink', dark ? '#edf4eb' : '#263e3d');
+      // Dark bands inside light pages (and the reverse) mark themselves with data-nav-tone.
+      document.querySelectorAll<HTMLElement>("[data-nav-tone]").forEach((band) => {
+        const r = band.getBoundingClientRect();
+        if (y > r.top && y < r.bottom) dark = band.dataset.navTone === "dark";
+      });
+      for (const el of [panel.current, tools.current]) {
+        el?.style.setProperty('--signature-ink', dark ? '#edf4eb' : '#263e3d');
+        el?.style.setProperty('--signature-glass', dark ? '#14201f8a' : '#ffffff9e');
+        el?.style.setProperty('--signature-edge', dark ? '#ffffff1f' : '#ffffffe0');
+      }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(updateContrast); };
     updateContrast();
@@ -88,24 +89,7 @@ export function Nav() {
     };
   }, [path]);
 
-  if (onHome) {
-    return (
-      <header className="nav">
-        <a className="nav-mark" href="#top">
-          Sarena
-        </a>
-        <nav>
-          <a href="#system">Rest</a>
-          <a href="#shatter">Motion</a>
-          <a href="#play">Touch</a>
-          <a href="#feelings">Feel</a>
-          <a href="/rooms">Rooms</a>
-          <a href="/witness">Witness</a>
-          <a href="/practice">Practice</a>
-        </nav>
-      </header>
-    );
-  }
+  const current = (href: string) => path === href || (href === "/practice" && path.startsWith("/practice/"));
 
   return (
     <>
@@ -119,18 +103,37 @@ export function Nav() {
         </button>
         <div className="liquid-nav-reveal" inert={!expanded}>
           <nav id="sarena-navigation" aria-label="Main navigation" aria-hidden={!expanded}>
-            <div className="liquid-nav-links">
-              <a href="/" onClick={() => setExpanded(false)}>Home <span>↗</span></a>
-              {ROOM_LINKS.map((l) => (
-                <a key={l.href} href={l.href} onClick={() => setExpanded(false)} aria-current={path === l.href || (l.href === "/practice" && path.startsWith("/practice/")) ? "page" : undefined}>
-                  {l.label}<span>{path === l.href ? "●" : "↗"}</span>
-                </a>
+            <div className="liquid-nav-top">
+              <a href="/" aria-current={path === "/" ? "page" : undefined}>Home</a>
+              <a href="/rooms" aria-current={path === "/rooms" ? "page" : undefined}>All rooms</a>
+              <a href="/leave-a-note">Leave a note</a>
+              <button type="button" className="liquid-nav-map" onClick={() => { setExpanded(false); setMapOpen(true); }}>Room map <span>↗</span></button>
+            </div>
+            <div className="liquid-nav-families">
+              {families.map((family) => (
+                <div key={family.id} className="liquid-nav-family" style={{ ["--family" as string]: family.color }}>
+                  <p><i aria-hidden="true" />{family.name}<small>{family.promise}</small></p>
+                  <div className="liquid-nav-links">
+                    {familyRooms(family).filter((room) => !room.path.startsWith("/practice/")).map((room) => (
+                      <a key={room.id} href={room.path} aria-current={current(room.path) ? "page" : undefined}>{room.name}</a>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
-            <button type="button" className="liquid-nav-map" onClick={() => { setExpanded(false); setMapOpen(true); }}>Room map <span>↗</span></button>
           </nav>
         </div>
       </header>
+      <div ref={tools} className="nav-tools">
+        <button type="button" className="nav-tool nav-breath" onClick={openBreath} aria-label="Take three breaths">
+          <i aria-hidden="true" /><span>Breathe</span>
+        </button>
+        <button type="button" className={`nav-tool nav-sound${soundOn ? " is-on" : ""}`} onClick={toggleSound}
+          aria-pressed={soundOn} aria-label={soundOn ? "Turn ambient sound off" : "Turn ambient sound on"}>
+          <svg viewBox="0 0 20 14" aria-hidden="true">{[2, 6, 10, 14, 18].map((x, i) => <line key={x} x1={x} x2={x} y1={7 - [2, 4, 6, 4, 2][i]} y2={7 + [2, 4, 6, 4, 2][i]} style={{ animationDelay: `${i * -0.23}s` }} />)}</svg>
+          <span>{soundOn ? "Sound on" : "Sound"}</span>
+        </button>
+      </div>
       <MapOverlay open={mapOpen} onClose={() => setMapOpen(false)} />
     </>
   );

@@ -9,27 +9,31 @@ gsap.registerPlugin(ScrollTrigger);
 const studies = [
   {
     n: "01",
-    title: "The door",
-    tag: "Heart",
-    body: "A heart is enough to enter. Frost listens, then yields. You do not have to knock twice.",
+    title: "A worry",
+    tag: "Carrying",
+    body: "Something you keep turning over.",
+    open: "You can hold this without solving it right now. It will still be here if you need it.",
   },
   {
     n: "02",
-    title: "The crop",
-    tag: "Soft",
-    body: "The world arrives in round shapes, not boxes. Edges that breathe so the mind can too.",
+    title: "A list",
+    tag: "Doing",
+    body: "Everything that still needs doing.",
+    open: "The list can wait for one breath. Nothing on it is asking you to be finished.",
   },
   {
     n: "03",
-    title: "The wash",
-    tag: "Ink",
-    body: "Ink rises so you can sink. The next room is already wet, already waiting.",
+    title: "A hurt",
+    tag: "Tender",
+    body: "Something that touched a soft place.",
+    open: "Something tender is here. It is allowed to take its time. You do not have to explain it.",
   },
   {
     n: "04",
-    title: "The table",
-    tag: "Play",
-    body: "Paint without a purpose. Flood the page if you want. There is no wrong mark here.",
+    title: "A hope",
+    tag: "Wanting",
+    body: "Something you would love to be true.",
+    open: "Let it be small and real. Hoping is a way of caring about your life.",
   },
 ];
 
@@ -56,30 +60,33 @@ export function Studies() {
   return (
     <section ref={root} className="studies" id="studies">
       <div className="section-head">
-        <p className="kicker">Rooms that wait for you</p>
-        <h2 className="display">Hold a room until it opens.</h2>
+        <p className="kicker">Things you might be carrying</p>
+        <h2 className="display">Hold one until it opens.</h2>
+        <p className="lede">Press and hold whatever feels closest. Nothing gets fixed here. It just gets a little room.</p>
       </div>
       <div className="study-grid">
         {studies.map((s) => (
-          <article
+          <button
+            type="button"
             key={s.n}
             className={`study${held === s.n ? " is-open" : ""}`}
+            aria-pressed={held === s.n}
             onPointerDown={() => {
               window.clearTimeout(holdRef.current);
               holdRef.current = window.setTimeout(() => setHeld(s.n), 420);
             }}
             onPointerUp={() => window.clearTimeout(holdRef.current)}
             onPointerLeave={() => window.clearTimeout(holdRef.current)}
-            onClick={() => setHeld(s.n)}
+            onClick={() => setHeld(held === s.n ? null : s.n)}
           >
-            <header>
+            <span className="study-head">
               <span>{s.n}</span>
               <span className="study-tag">{s.tag}</span>
-            </header>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
+            </span>
+            <span className="study-title">{s.title}</span>
+            <span className="study-body" aria-live="polite">{held === s.n ? s.open : s.body}</span>
             <i className="study-blob" />
-          </article>
+          </button>
         ))}
       </div>
     </section>

@@ -3,14 +3,14 @@ import { go } from '@/lib/path';
 import './practice.css';
 import './windows.css';
 
-const rooms = [
+const rooms: { name: string; word: string; note: string; habits: string; shape: string; slug?: string; live?: boolean }[] = [
   { name: 'Layers', word: 'Untangle', note: 'An event. A feeling. A story. See what each one adds.', habits: 'Name the layer · What is here · No conclusion', shape: 'layers', live: true },
   { name: 'The Gap', word: 'Pause', note: 'Find a little room between the urge and the response.', habits: 'Three seconds · Emotional urgency', shape: 'gap', live: true },
-  { name: 'Inner Weather', word: 'Allow', note: 'A feeling can fill the sky without becoming who you are.', habits: 'A state, not a self', shape: 'weather' },
-  { name: 'Mind Patterns', word: 'Recognize', note: 'Watch a familiar loop without following it to the end.', habits: 'Unfinished thoughts · Protective patterns', shape: 'patterns' },
-  { name: 'Soften', word: 'Feel', note: 'Return to the body. Let the grip loosen a little.', habits: 'Body · Opening · Micro-surrender', shape: 'soften' },
-  { name: 'Direction', word: 'Participate', note: 'Let what matters guide a small step, with the feeling here.', habits: 'Fear and action · Values', shape: 'direction' },
-  { name: 'Just Be', word: 'Rest', note: 'Spend a moment without making yourself a project.', habits: 'Stillness without a score', shape: 'be' },
+  { name: 'Inner Weather', word: 'Allow', note: 'A feeling can fill the sky without becoming who you are.', habits: 'A state, not a self', shape: 'weather', slug: 'inner-weather', live: true },
+  { name: 'Mind Patterns', word: 'Recognize', note: 'Watch a familiar loop without following it to the end.', habits: 'Unfinished thoughts · Protective patterns', shape: 'patterns', live: true },
+  { name: 'Soften', word: 'Feel', note: 'Return to the body. Let the grip loosen a little.', habits: 'Body · Opening · Micro-surrender', shape: 'soften', live: true },
+  { name: 'Direction', word: 'Participate', note: 'Let what matters guide a small step, with the feeling here.', habits: 'Fear and action · Values', shape: 'direction', live: true },
+  { name: 'Just Be', word: 'Rest', note: 'Spend a moment without making yourself a project.', habits: 'Stillness without a score', shape: 'be', live: true },
 ];
 
 const glimpses = [
@@ -91,23 +91,23 @@ export function Practice() {
       <p>Small experiments in meeting thoughts, feelings, and stories as they appear. Nothing to master. Start with one moment.</p>
       <div className="practice-actions"><a className="practice-button" href="/practice/layers">Explore Layers <span>↗</span></a><a className="practice-link" href="/witness">New to observing? Enter Witness ↗</a></div>
       <div className="practice-intro-art" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-      <div className="practice-intro-foot"><span>02 rooms open · 05 taking shape</span><span>Scroll to explore ↓</span></div>
+      <div className="practice-intro-foot"><span>07 rooms open · Start anywhere</span><span>Scroll to explore ↓</span></div>
     </section>
     <section className="practice-atlas" aria-labelledby="practice-rooms-heading">
       <div className="windows-arrival"><div className="windows-heading">
         <div><p className="practice-eyebrow"><span className="windows-spark">✧</span> From noticing to living</p><h2 id="practice-rooms-heading">Seven windows.<br /><em>One infinite within.</em></h2></div>
-        <div className="windows-introduction"><p>Each window opens onto a different movement of the mind. Come closer. See what reveals itself.</p><span>02 rooms open <i /> 05 taking shape</span></div>
+        <div className="windows-introduction"><p>Each window opens onto a different movement of the mind. Come closer. See what reveals itself.</p><span>07 rooms open <i /> Start anywhere</span></div>
       </div>
       </div>
       <div className="windows-threshold" aria-hidden="true"><span /><i /></div>
       <div className="windows-guide"><span>A little curiosity is the only way in.</span><span>Explore a window <span aria-hidden="true">↘</span></span></div>
       <div className="practice-grid">{rooms.map((room, index) => <article className={`practice-room ${room.live ? 'is-live' : ''} ${glimpse === index ? 'is-revealed' : ''} ${entering === index ? 'is-entering' : ''}`} style={{ '--window-color': colors[index] } as CSSProperties} key={room.name}>
         <div className="practice-room-top"><span>0{index + 1} / {room.word}</span><span>{room.live ? '● Open now' : 'Taking shape'}</span></div>
-        {room.live ? <a className="window-trigger" href={`/practice/${room.shape}`} aria-label={`Enter ${room.name}`} onClick={event => enter(event, index, `/practice/${room.shape}`)}><MindWindow shape={room.shape} /><span className="window-invitation">Step inside ↗</span></a>
+        {room.live ? <a className="window-trigger" href={`/practice/${room.slug ?? room.shape}`} aria-label={`Enter ${room.name}`} onClick={event => enter(event, index, `/practice/${room.slug ?? room.shape}`)}><MindWindow shape={room.shape} /><span className="window-invitation">Step inside ↗</span></a>
           : <button className="window-trigger" aria-label={`Glimpse into ${room.name}`} aria-expanded={glimpse === index} aria-controls={`glimpse-${room.shape}`} onClick={() => setGlimpse(glimpse === index ? null : index)}><MindWindow shape={room.shape} /><span className="window-invitation">{glimpse === index ? 'Close glimpse −' : 'A small glimpse +'}</span></button>}
         <div className="window-copy"><h3>{room.name}</h3><p>{room.note}</p><small>{room.habits}</small></div>
         {!room.live && <p className="window-glimpse" id={`glimpse-${room.shape}`} hidden={glimpse !== index}>{glimpses[index]}<small>The full room is still taking shape.</small></p>}
-        {room.live && <a href={`/practice/${room.shape}`} onClick={event => enter(event, index, `/practice/${room.shape}`)} className="practice-room-enter">Enter the room <span>↗</span></a>}
+        {room.live && <a href={`/practice/${room.slug ?? room.shape}`} onClick={event => enter(event, index, `/practice/${room.slug ?? room.shape}`)} className="practice-room-enter">Enter the room <span>↗</span></a>}
       </article>)}</div>
       <div className="windows-end"><span aria-hidden="true">✧</span><p>Different openings. The same invitation.<br /><em>Notice what is here. Then return to living.</em></p></div>
       {entering !== null && <div className="window-dive" style={{ '--window-color': colors[entering] } as CSSProperties} aria-live="polite"><span /><p>Opening {rooms[entering].name}…</p></div>}

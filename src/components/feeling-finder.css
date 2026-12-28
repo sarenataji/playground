@@ -121,3 +121,5 @@
   .feeling-finder *, .feeling-finder *::before { animation: none !important; transition: none !important; }
   .feeling-finder .feeling-motion { display: none; }
 }
+.feeling-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
+.feeling-keep span { font-size: .85rem; opacity: .7; }

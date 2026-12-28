@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -6,54 +6,62 @@ import { Gate } from "./components/Gate";
 import { Nav } from "./components/Nav";
 import { Atmosphere } from "./components/Atmosphere";
 import { InkLayer } from "./components/InkLayer";
-import { Shatter } from "./components/Shatter";
-import { GravityType } from "./components/GravityType";
-import { Magnets } from "./components/Magnets";
-import { Corridor } from "./components/Corridor";
-import { Studies } from "./components/Studies";
-import { Springs } from "./components/Springs";
-import { Tunnel } from "./components/Tunnel";
-import { InkTable } from "./components/InkTable";
-import { Arena } from "./components/Arena";
-import { FeelingFinder } from "./components/FeelingFinder";
-import { Home } from "./pages/Home";
-import { OriginalHome } from "./pages/OriginalHome";
+import { BreathOverlay } from "./components/BreathOverlay";
+import { Welcome } from "./pages/Welcome";
 import { RoomPage } from "./pages/RoomPage";
 import { bindPointer } from "./lib/pointer";
 import { prefersReducedMotion } from "./lib/motion";
 import { handleNavClick, usePath } from "./lib/path";
 import { roomByPath } from "./lib/rooms";
 import { applyTheme } from "./lib/theme";
+import { recordVisit } from "./lib/memory";
+import { resumeSoundOnGesture, setSoundRoom } from "./lib/sound";
+import "./components/companions.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Keep rooms that are absent from the scrolling homepage out of its initial load.
+const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  () => load().then((m) => ({ default: m[name] }));
+
+// Only the front door loads up front. Every room arrives when it is visited (or hovered).
 const roomModules = {
-  "/leave-a-note": () => import("./pages/LeaveNote").then((m) => ({ default: m.LeaveNote })),
-  "/my-notes": () => import("./pages/NoteWall").then((m) => ({ default: m.NoteWall })),
-  "/practice/gap": () => import("./pages/practice/Gap").then((m) => ({ default: m.Gap })),
-  "/practice": () => import("./pages/practice/Practice").then((m) => ({ default: m.Practice })),
-  "/practice/layers": () => import("./pages/practice/Layers").then((m) => ({ default: m.Layers })),
-  "/breathe": () => import("./components/Breath").then((m) => ({ default: m.Breath })),
-  "/dawn": () => import("./components/Dawn").then((m) => ({ default: m.Dawn })),
-  "/pond": () => import("./components/Pond").then((m) => ({ default: m.Pond })),
-  "/bloom": () => import("./components/Bloom").then((m) => ({ default: m.Bloom })),
-  "/hum": () => import("./components/Hum").then((m) => ({ default: m.Hum })),
-  "/witness": () => import("./pages/Witness").then((m) => ({ default: m.Witness })),
-  "/tao": () => import("./pages/tao/Tao").then((m) => ({ default: m.Tao })),
+  "/playground": named(() => import("./pages/OriginalHome"), "OriginalHome"),
+  "/rooms": named(() => import("./pages/Home"), "Home"),
+  "/feelings": named(() => import("./components/FeelingFinder"), "FeelingFinder"),
+  "/leave-a-note": named(() => import("./pages/LeaveNote"), "LeaveNote"),
+  "/my-notes": named(() => import("./pages/NoteWall"), "NoteWall"),
+  "/practice": named(() => import("./pages/practice/Practice"), "Practice"),
+  "/practice/layers": named(() => import("./pages/practice/Layers"), "Layers"),
+  "/practice/gap": named(() => import("./pages/practice/Gap"), "Gap"),
+  "/practice/inner-weather": named(() => import("./pages/practice/InnerWeather"), "InnerWeather"),
+  "/practice/soften": named(() => import("./pages/practice/Soften"), "Soften"),
+  "/practice/be": named(() => import("./pages/practice/Be"), "Be"),
+  "/practice/patterns": named(() => import("./pages/practice/Patterns"), "Patterns"),
+  "/practice/direction": named(() => import("./pages/practice/Direction"), "Direction"),
+  "/witness": named(() => import("./pages/Witness"), "Witness"),
+  "/tao": named(() => import("./pages/tao/Tao"), "Tao"),
+  "/breathe": named(() => import("./components/Breath"), "Breath"),
+  "/dawn": named(() => import("./components/Dawn"), "Dawn"),
+  "/pond": named(() => import("./components/Pond"), "Pond"),
+  "/bloom": named(() => import("./components/Bloom"), "Bloom"),
+  "/hum": named(() => import("./components/Hum"), "Hum"),
+  "/release": named(() => import("./components/Shatter"), "Shatter"),
+  "/letters": named(() => import("./components/GravityType"), "GravityType"),
+  "/weather": named(() => import("./components/Magnets"), "Magnets"),
+  "/walk": named(() => import("./components/Corridor"), "Corridor"),
+  "/hold": named(() => import("./components/Studies"), "Studies"),
+  "/return": named(() => import("./components/Springs"), "Springs"),
+  "/depth": named(() => import("./components/Tunnel"), "Tunnel"),
+  "/ink": named(() => import("./components/InkTable"), "InkTable"),
+  "/company": named(() => import("./components/Arena"), "Arena"),
 };
-const LeaveNote = lazy(roomModules["/leave-a-note"]);
-const NoteWall = lazy(roomModules["/my-notes"]);
-const Gap = lazy(roomModules["/practice/gap"]);
-const Practice = lazy(roomModules["/practice"]);
-const Layers = lazy(roomModules["/practice/layers"]);
-const Breath = lazy(roomModules["/breathe"]);
-const Dawn = lazy(roomModules["/dawn"]);
-const Pond = lazy(roomModules["/pond"]);
-const Bloom = lazy(roomModules["/bloom"]);
-const Hum = lazy(roomModules["/hum"]);
-const Witness = lazy(roomModules["/witness"]);
-const Tao = lazy(roomModules["/tao"]);
+type RoutePath = keyof typeof roomModules;
+const lazyRooms = Object.fromEntries(
+  Object.entries(roomModules).map(([path, load]) => [path, lazy(load)]),
+) as Record<RoutePath, ReturnType<typeof lazy>>;
+
+// These pages bring their own layout; the rest sit inside a shared room frame.
+const fullPages = new Set<string>(["/playground", "/rooms", "/leave-a-note", "/my-notes", "/witness", "/tao"]);
 
 function RouteReady({ children, path }: { children: ReactNode; path: string }) {
   useEffect(() => {
@@ -70,114 +78,12 @@ function RouteReady({ children, path }: { children: ReactNode; path: string }) {
   return children;
 }
 
-
 function RouteBody({ path }: { path: string }) {
-  switch (path) {
-    case "/feelings": return <main><FeelingFinder /></main>;
-    case "/leave-a-note": return <LeaveNote />;
-    case "/my-notes": return <NoteWall />;
-    case "/practice/gap":
-      return <Gap />;
-    case "/practice":
-      return <Practice />;
-    case "/practice/layers":
-      return <Layers />;
-    case "/witness":
-      return <Witness />;
-    case "/tao":
-      return <Tao />;
-    case "/":
-    case "/playground":
-      return <OriginalHome />;
-    case "/rooms":
-      return <Home />;
-    case "/breathe":
-      return (
-        <RoomPage>
-          <Breath />
-        </RoomPage>
-      );
-    case "/dawn":
-      return (
-        <RoomPage>
-          <Dawn />
-        </RoomPage>
-      );
-    case "/pond":
-      return (
-        <RoomPage>
-          <Pond />
-        </RoomPage>
-      );
-    case "/bloom":
-      return (
-        <RoomPage>
-          <Bloom />
-        </RoomPage>
-      );
-    case "/hum":
-      return (
-        <RoomPage>
-          <Hum />
-        </RoomPage>
-      );
-    case "/release":
-      return (
-        <RoomPage>
-          <Shatter />
-        </RoomPage>
-      );
-    case "/letters":
-      return (
-        <RoomPage>
-          <GravityType />
-        </RoomPage>
-      );
-    case "/weather":
-      return (
-        <RoomPage>
-          <Magnets />
-        </RoomPage>
-      );
-    case "/walk":
-      return (
-        <RoomPage>
-          <Corridor />
-        </RoomPage>
-      );
-    case "/hold":
-      return (
-        <RoomPage>
-          <Studies />
-        </RoomPage>
-      );
-    case "/return":
-      return (
-        <RoomPage>
-          <Springs />
-        </RoomPage>
-      );
-    case "/depth":
-      return (
-        <RoomPage>
-          <Tunnel />
-        </RoomPage>
-      );
-    case "/ink":
-      return (
-        <RoomPage>
-          <InkTable />
-        </RoomPage>
-      );
-    case "/company":
-      return (
-        <RoomPage>
-          <Arena />
-        </RoomPage>
-      );
-    default:
-      return <OriginalHome />;
-  }
+  const Room = lazyRooms[path as RoutePath];
+  if (!Room) return <Welcome />;
+  if (path === "/feelings") return <main><Room /></main>;
+  if (path.startsWith("/practice") || fullPages.has(path)) return <Room />;
+  return <RoomPage><Room /></RoomPage>;
 }
 
 export default function App() {
@@ -196,6 +102,7 @@ export default function App() {
   }, []);
 
   useEffect(() => bindPointer(), []);
+  useEffect(() => resumeSoundOnGesture(), []);
 
   useEffect(() => {
     // Warm a room on navigation intent without downloading every room in advance.
@@ -218,6 +125,8 @@ export default function App() {
 
   useEffect(() => {
     applyTheme(room);
+    setSoundRoom(room.id);
+    if (path === room.path) recordVisit(room.id);
     if (notesPage) document.title = path === "/my-notes" ? "Your little collection · Sarena" : "Leave a little something · Sarena";
   }, [room, notesPage, path]);
 
@@ -277,16 +186,17 @@ export default function App() {
       {!open && !notesPage && <Gate onUnlock={unlock} />}
       <div
         className={`site${open || notesPage ? " is-open" : ""}${room.invert ? " is-invert" : ""}${
-          path === "/" || path === "/playground" ? " is-scroll-home" : ""
+          path === "/playground" ? " is-scroll-home" : ""
         }`}
       >
-        {!notesPage && path !== "/" && path !== "/playground" && path !== "/tao" && <Atmosphere />}
+        {!notesPage && path !== "/" && path !== "/playground" && path !== "/tao" && room.id !== "home" && <Atmosphere />}
         {!notesPage && path !== "/witness" && <Nav />}
         <Suspense fallback={<main className="page" style={{ minHeight: "100svh" }} aria-busy="true"><p role="status" className="lede">Opening the room…</p></main>}>
           <RouteReady key={path} path={path}><RouteBody path={path} /></RouteReady>
         </Suspense>
       </div>
       <InkLayer active={open && !notesPage} />
+      <BreathOverlay />
     </>
   );
 }

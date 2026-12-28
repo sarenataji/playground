@@ -9,11 +9,31 @@ function sync() {
   listeners.forEach((fn) => fn());
 }
 
+let leaving = 0;
+
 export function go(to: string) {
   const next = to.replace(/\/+$/, "") || "/";
   if (next === current) return;
-  window.history.pushState({}, "", next);
-  sync();
+  const root = document.documentElement;
+  const navigate = () => {
+    // Lift the veil when the destination says it is ready, so the old room never flashes back.
+    const lift = () => {
+      window.removeEventListener("journey:ready", lift);
+      window.clearTimeout(fallback);
+      requestAnimationFrame(() => root.classList.remove("is-leaving"));
+    };
+    const fallback = window.setTimeout(lift, 1500);
+    window.addEventListener("journey:ready", lift);
+    window.history.pushState({}, "", next);
+    sync();
+  };
+  window.clearTimeout(leaving);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.querySelector(".site.is-open")) {
+    navigate();
+    return;
+  }
+  root.classList.add("is-leaving");
+  leaving = window.setTimeout(navigate, 260);
 }
 
 export function usePath() {

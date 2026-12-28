@@ -1,6 +1,6 @@
 let ctx: AudioContext | null = null;
 
-function audio() {
+export function audio() {
   const Ctx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

@@ -1,0 +1,43 @@
+/* Things that travel with the visitor across every room: breath, transitions. */
+
+.breath-overlay {
+  position: fixed; inset: 0; z-index: 80;
+  display: grid; place-content: center; justify-items: center; gap: 14px;
+  padding: 2rem; text-align: center; cursor: auto;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  color: var(--ink);
+  animation: breath-arrive .6s var(--ease) both;
+}
+.breath-overlay:focus { outline: none; }
+@keyframes breath-arrive { from { opacity: 0; } }
+.breath-overlay-orb { position: relative; width: min(52vw, 260px); aspect-ratio: 1; margin-bottom: 18px; }
+.breath-overlay-orb i {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffffd0, color-mix(in srgb, var(--accent) 55%, var(--sky)) 55%, color-mix(in srgb, var(--accent) 80%, var(--ink)) 100%);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 35%, transparent);
+  transform: scale(.55);
+  transition: transform 6s cubic-bezier(.45,0,.35,1);
+}
+.breath-overlay-orb i:nth-child(2) { inset: -14%; background: none; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: none; }
+.breath-overlay-orb i:nth-child(3) { inset: -30%; background: none; border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: none; }
+.breath-overlay.is-in .breath-overlay-orb i { transform: scale(1); transition-duration: 4s; }
+.breath-overlay.is-done .breath-overlay-orb i { transform: scale(.75); transition-duration: 2s; }
+.breath-overlay-word { margin: 0; font: italic 500 clamp(2rem, 5vw, 3.4rem)/1.05 var(--display); letter-spacing: -.02em; }
+.breath-overlay-count { margin: 0; max-width: 22rem; color: var(--dust); line-height: 1.5; }
+.breath-overlay-dots { display: flex; gap: 8px; }
+.breath-overlay-dots span { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background .4s; }
+.breath-overlay-dots .is-now { background: var(--accent); }
+.breath-overlay-dots .is-done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.breath-overlay-close {
+  margin-top: 14px; padding: .8rem 1.4rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+}
+.breath-overlay-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.breath-overlay.is-still .breath-overlay-orb i { transition: none; }
+
+/* A soft page-to-page dissolve: the old room fades into paper, the new one arrives. */
+html.is-leaving .site { opacity: 0; transition: opacity .26s ease; }
+@media (prefers-reduced-motion: reduce) { html.is-leaving .site { transition: none; } }

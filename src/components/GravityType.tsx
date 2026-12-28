@@ -105,13 +105,15 @@ export function GravityType() {
           b.vr *= 0.99;
         }
 
-        if (b.x < 0) {
-          b.x = 0;
+        // A tilted glyph reaches past its box; keep the whole letter inside the stage.
+        const pad = Math.abs(Math.sin(b.rot)) * b.h * 0.5;
+        if (b.x < pad) {
+          b.x = pad;
           b.vx *= -0.62;
           b.vr += 0.04;
         }
-        if (b.x + b.w > W) {
-          b.x = W - b.w;
+        if (b.x + b.w + pad > W) {
+          b.x = W - b.w - pad;
           b.vx *= -0.62;
           b.vr -= 0.04;
         }

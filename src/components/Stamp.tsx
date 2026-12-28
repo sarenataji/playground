@@ -106,7 +106,15 @@ export function Stamp() {
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    // Follow the cursor only while the stamp is visible; release its ink obstacle otherwise.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (entry.isIntersecting) {
+        lastTime = performance.now();
+        raf = requestAnimationFrame(tick);
+      } else setStampObstacle(null);
+    });
+    io.observe(el);
 
     const onResize = () => {
       const rect = el.getBoundingClientRect();
@@ -122,6 +130,7 @@ export function Stamp() {
     window.addEventListener("scroll", onResize, { passive: true });
 
     return () => {
+      io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onResize);

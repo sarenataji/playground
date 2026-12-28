@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/leave-a-note",
+      "source": "/((?!api/|assets/|rive/).*)",
       "destination": "/index.html"
     }
   ],
@@ -14,7 +14,7 @@
   "redirects": [
     {
       "source": "/my-notes",
-      "destination": "https://sarena-notes.llabs.workers.dev/my-notes",
+      "destination": "https://sarena-notes.olaurent.workers.dev/my-notes",
       "permanent": false
     }
   ]
